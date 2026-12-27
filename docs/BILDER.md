@@ -32,6 +32,28 @@ oder mit mehreren Größen:
 
 **Quellen:** eigene Fotos (auch direkt in der App über „Eigenes Foto“ – bleibt dann nur auf dem Gerät), lizenzfreie Fotos (z. B. Unsplash, Bildnachweis in `imageCredit`) oder KI-generiert mit den Prompts unten. Bei Stockfotos darauf achten, dass Glas und Garnitur wirklich zum Rezept passen.
 
+## Aktuelle Fotos & Bildnachweise
+
+Alle Fotos liegen als WebP (960 × 1200, 4:5) in `img/` und werden mit der App offline gespeichert (Liste in `sw.js`).
+Der Bildnachweis erscheint im Mix-Modus oben links im Foto. Alle Bilder sind zugeschnitten und verkleinert.
+Lizenzen: [Pexels](https://www.pexels.com/license/), [Unsplash](https://unsplash.com/license), sonst wie angegeben.
+
+| Rezept | Nachweis | Quelle | Lizenz | Hinweis |
+|---|---|---|---|---|
+| sarti-spritz | Jonas F / Pexels | https://www.pexels.com/photo/13020724/ | Pexels | Symbolfoto (roter Spritz mit Orange) |
+| gin-tonic | MuseumNext, CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Gin_and_tonic_with_lemon.jpg | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | zugeschnitten; bearbeitete Datei steht ebenfalls unter CC BY-SA 2.0 |
+| mojito | Unsplash | https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd | Unsplash | – |
+| passion-fruit-mojito | Shameel Mukkath / Pexels | https://www.pexels.com/photo/11009206/ | Pexels | – |
+| espresso-martini | Sarah Stierch, CC0 | https://commons.wikimedia.org/wiki/File:Espresso_martini_-_November_2024_-_Sarah_Stierch.jpg | CC0 | – |
+| ube-espresso-martini | Polina / Pexels, eingefärbt | https://www.pexels.com/photo/7282734/ | Pexels | Getränk violett eingefärbt |
+| pina-colada | Shameel Mukkath / Pexels | https://www.pexels.com/photo/10986588/ | Pexels | – |
+| ube-colada | Raúl Torres / Pexels, eingefärbt | https://www.pexels.com/photo/33221989/ | Pexels | Getränk violett eingefärbt |
+| white-russian | Buse Doğa Ay / Pexels | https://www.pexels.com/photo/6328977/ | Pexels | Symbolfoto (Kaffee mit Sahne auf Eis) |
+| ube-white-russian | Wojtek Pacześ / Pexels, eingefärbt | https://www.pexels.com/photo/17516403/ | Pexels | Getränk violett eingefärbt |
+| aperol-spritz | Unsplash | https://images.unsplash.com/photo-1560512823-829485b8bf24 | Unsplash | – |
+| spicy-margarita | Unsplash | https://images.unsplash.com/photo-1541546006121-5c3bc5e8c7b9 | Unsplash | Symbolfoto (Margarita-Stil im Tumbler, ohne Salzrand) |
+| paloma | Erich Wagner, CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Paloma_Cocktail2.jpg | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | zugeschnitten; bearbeitete Datei steht ebenfalls unter CC BY-SA 4.0 |
+
 ## Shot-Liste & Prompts
 
 Abgeleitet aus den Rezeptdaten (`art`, `glass`, `garnish`). Ändert sich ein Rezept, diese Liste mit anpassen.
