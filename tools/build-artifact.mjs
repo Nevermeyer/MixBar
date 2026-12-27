@@ -2,7 +2,7 @@
 // (die Artifact-Sandbox lädt Skripte nur inline bzw. von wenigen CDNs) plus data/recipes.json daneben.
 //   node tools/build-artifact.mjs [Zielordner]   (Standard: _artifact/)
 import { build } from 'esbuild';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, cp } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -42,5 +42,6 @@ ${body.trim()}
 `;
 await mkdir(join(OUT, 'data'), { recursive: true });
 await writeFile(join(OUT, 'index.html'), page);
+await cp(join(ROOT, 'img'), join(OUT, 'img'), { recursive: true });
 await writeFile(join(OUT, 'data/recipes.json'), await readFile(join(ROOT, 'data/recipes.json')));
-console.log(`Artifact gebaut: ${OUT}/index.html (${Math.round(page.length / 1024)} KB) + data/recipes.json`);
+console.log(`Artifact gebaut: ${OUT}/index.html (${Math.round(page.length / 1024)} KB) + data/recipes.json + img/`);

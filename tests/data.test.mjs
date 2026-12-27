@@ -1,7 +1,7 @@
 // Prüft die Rezeptdaten auf Konsistenz – fängt Tippfehler beim Hinzufügen neuer Rezepte ab.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 
 const data = JSON.parse(await readFile(new URL('../data/recipes.json', import.meta.url), 'utf8'));
 import { GLASSES, GARNISH, INSIDE, TEXTURES, ICE, expectedArt } from '../js/art-spec.js';
@@ -93,4 +93,19 @@ test('Bild passt zum Rezept: jede Garnitur-Zutat ist in der Illustration zu sehe
     if (r.art.texture === 'foam') assert.match(r.art.foam || '', HEX, `art.foam ${r.id}`);
     if (r.art.texture === 'layered') assert.match(r.art.layer || '', HEX, `art.layer ${r.id}`);
   }
+});
+
+test('Fotos: Datei liegt in img/, ist offline gespeichert und hat einen Bildnachweis', async () => {
+  const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
+  for (const r of data.recipes.filter((x) => x.image)) {
+    await access(new URL(`../${r.image}`, import.meta.url));
+    assert.ok(sw.includes(`'${r.image}'`), `${r.image} fehlt in sw.js`);
+    assert.ok(r.imageCredit, `imageCredit ${r.id}`);
+  }
+});
+
+test('Trends: Ränge 1–3 je einmal, mit Begründung und Quelle', () => {
+  const t = data.recipes.filter((r) => r.trend).map((r) => r.trend);
+  assert.deepEqual(t.map((x) => x.rank).sort(), [1, 2, 3]);
+  t.forEach((x) => assert.ok(x.why && x.source));
 });

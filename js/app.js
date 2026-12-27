@@ -203,6 +203,7 @@ function matches(r) {
   const f = state.filter;
   if (f.startsWith('cat:') && r.category !== f.slice(4)) return false;
   if (f.startsWith('tag:') && !(r.tags || []).includes(f.slice(4))) return false;
+  if (f === 'trend' && !r.trend) return false;
   if (f === 'fav' && !state.favs.has(r.id)) return false;
   if (f === 'recent' && !state.recent.includes(r.id)) return false;
   if (f === 'can' && (!state.barSet || missingFor(r).length)) return false;
@@ -235,6 +236,7 @@ function cardHTML(r, i) {
   const eyebrow = `${base ? `Variation von ${esc(base.name)}` : esc(r.category)}${r.custom ? '<span class="badge">Mixxer</span>' : ''}`;
   return `<article class="card${base ? ' is-variation' : ''}${miss.length ? ' is-missing' : ''}" data-id="${r.id}" style="--drink:${r.color};--accent:${r.accent};--i:${i}">
     <div class="media" data-media="${r.id}">${mediaHTML(r, { lazy: i > 3 })}</div>
+    ${r.trend ? '<span class="trend-tag">Im Trend</span>' : ''}
     ${favBtn(r)}
     <div class="card-body">
       <p class="eyebrow">${eyebrow}</p>
@@ -257,6 +259,7 @@ function renderChips() {
   const cats = [...new Set(vis.map((r) => r.category))];
   const cols = state.collections.filter((c) => vis.some((r) => (r.tags || []).includes(c.id)));
   const items = [['all', 'Alle']];
+  if (vis.some((r) => r.trend)) items.push(['trend', 'Im Trend']);
   if (vis.some((r) => state.favs.has(r.id))) items.push(['fav', '♥ Favoriten']);
   if (vis.some((r) => state.recent.includes(r.id))) items.push(['recent', 'Zuletzt gemixt']);
   if (state.barSet) {
@@ -273,8 +276,23 @@ function renderChips() {
     `<button class="fchip${state.filter === k ? ' on' : ''}" data-filter="${esc(k)}" aria-pressed="${state.filter === k}">${esc(l)}</button>`).join('');
 }
 
+/* Top 3 im Trend – nur in der ungefilterten Übersicht */
+function renderTrends() {
+  const el = $('#trends');
+  const top = visibleRecipes().filter((r) => r.trend).sort((a, b) => a.trend.rank - b.trend.rank).slice(0, 3);
+  el.hidden = !top.length || state.filter !== 'all' || !!state.query.trim();
+  if (el.hidden) { el.innerHTML = ''; return; }
+  el.innerHTML = `<h2 class="trends-h" id="trendsTitle">Im Trend</h2>
+    <div class="trend-rail">${top.map((r) => `<button class="trend" data-open="${r.id}" style="--drink:${r.color};--accent:${r.accent}">
+      <span class="trend-img media" data-media="${r.id}">${mediaHTML(r)}</span>
+      <span class="trend-body"><b class="trend-name"><i>${r.trend.rank}</i>${esc(r.name)}</b><span class="trend-why">${esc(r.trend.why)}</span><small>${esc(r.trend.source)}</small></span>
+    </button>`).join('')}</div>`;
+}
+
 function renderGrid() {
+  renderTrends();
   let list = orderedRecipes().filter(isVisible).filter(matches);
+  if (state.filter === 'trend') list.sort((a, b) => a.trend.rank - b.trend.rank);
   if (state.filter === 'recent') list = state.recent.map(byId).filter((r) => r && list.includes(r));
   const grid = $('#grid');
   grid.className = `grid view-${state.view}`;
@@ -1226,6 +1244,10 @@ function bindEvents() {
     const card = e.target.closest('.card');
     if (card) openDetail(card.dataset.id);
   });
+  $('#trends').addEventListener('click', (e) => {
+    const t = e.target.closest('[data-open]');
+    if (t) openDetail(t.dataset.open);
+  });
   $('#chips').addEventListener('click', (e) => {
     const b = e.target.closest('[data-filter]');
     if (!b) return;
@@ -1382,7 +1404,9 @@ function bindEvents() {
   let lastY = scrollY;
   addEventListener('scroll', () => {
     const y = scrollY;
-    tb.classList.toggle('scrolled', y > 8);
+    tb.classList.toggle('scrolled', y > 8); // nur Material, ändert das Layout nicht
+    // Verkleinern verschiebt den Scrollstand – Schwellen weiter auseinander als der Höhensprung, sonst flackert die Leiste
+    tb.classList.toggle('compact', y > (tb.classList.contains('compact') ? 8 : 80));
     if (Math.abs(y - lastY) > 6) {
       document.body.classList.toggle('fab-mini', y > lastY && y > 120);
       lastY = y;

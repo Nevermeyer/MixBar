@@ -64,6 +64,28 @@ test('Übersicht zeigt alle Rezepte, Variationen direkt nach der Basis', async (
   await ctx.close();
 });
 
+test('Kopfzeile bleibt bei jedem Scrollstand ruhig', async () => {
+  const { ctx, page, errors } = await open();
+  for (const filter of ['all', 'tag:ube']) { // lange und kurze Liste
+    await page.click(`[data-filter="${filter}"]`);
+    await page.waitForTimeout(500);
+    for (const y of [2, 12, 30, 60, 82, 100, 130, 90, 50, 20, 9, 4]) {
+      const heights = await page.evaluate(async (to) => {
+        const frame = () => new Promise(requestAnimationFrame);
+        scrollTo(0, to);
+        for (let i = 0; i < 4; i++) await frame();
+        const seen = new Set();
+        for (let i = 0; i < 8; i++) { await frame(); seen.add(document.querySelector('#topbar').offsetHeight); }
+        return [...seen];
+      }, y);
+      assert.equal(heights.length, 1, `Kopfzeile flackert bei ${y}px (${filter}): ${heights}`);
+    }
+    await page.evaluate(() => scrollTo(0, 0));
+  }
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('Filter und Suche', async () => {
   const { ctx, page } = await open();
   await page.click('[data-filter="tag:ube"]');
@@ -76,6 +98,35 @@ test('Filter und Suche', async () => {
   await page.fill('#search', 'xyz-gibtsnicht');
   await page.waitForTimeout(300);
   assert.equal(await page.isVisible('#empty'), true);
+  await ctx.close();
+});
+
+test('Im Trend: Top 3 in Rangfolge, nur in der ungefilterten Übersicht, öffnet den Mix-Modus', async () => {
+  const { ctx, page, errors } = await open();
+  const top = data.recipes.filter((r) => r.trend).sort((a, b) => a.trend.rank - b.trend.rank).map((r) => r.id);
+  assert.equal(top.length, 3);
+  assert.deepEqual(await page.$$eval('.trend', (t) => t.map((x) => x.dataset.open)), top);
+  await page.click('[data-filter="trend"]');
+  await page.waitForSelector('#trends', { state: 'hidden' });
+  assert.deepEqual(await page.$$eval('.card', (c) => c.map((x) => x.dataset.id)), top);
+  await page.click('[data-filter="all"]');
+  await page.click('.trend');
+  await page.waitForSelector('#detail[data-ready]');
+  assert.match(await page.textContent('.d-name'), /Aperol Spritz/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('Produktbilder: jedes hinterlegte Foto lädt, im Mix-Modus mit Bildnachweis', async () => {
+  const { ctx, page, errors } = await open();
+  for (const r of data.recipes.filter((x) => x.image)) {
+    await page.locator(`.card[data-id="${r.id}"]`).scrollIntoViewIfNeeded();
+    await page.waitForSelector(`.card[data-id="${r.id}"] .media > img.ok`);
+  }
+  await page.click('.trend');
+  await page.waitForSelector('#detail .hero > img.ok');
+  assert.ok((await page.textContent('#detail .hero .credit')).length > 5);
+  assert.deepEqual(errors, []);
   await ctx.close();
 });
 
@@ -224,22 +275,22 @@ test('Eigenes Foto: speichern, bleibt nach Neuladen, zurücksetzen', async () =>
   const img = await page.screenshot({ type: 'jpeg', clip: { x: 0, y: 0, width: 300, height: 400 } });
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('[data-act="photo"]')]);
   await chooser.setFiles({ name: 'drink.jpg', mimeType: 'image/jpeg', buffer: img });
-  await page.waitForSelector('[data-hero] img.ok');
+  await page.waitForSelector('[data-hero] img.ok[src^="blob:"]');
   await page.click('[data-act="close"]');
   await page.waitForSelector('#detail', { state: 'hidden' });
-  assert.ok(await page.$('.card[data-id="gin-tonic"] img.ok'), 'Karte zeigt eigenes Foto');
+  assert.ok(await page.$('.card[data-id="gin-tonic"] img.ok[src^="blob:"]'), 'Karte zeigt eigenes Foto');
 
   await page.reload();
-  await page.waitForSelector('.card[data-id="gin-tonic"] img.ok');
+  await page.waitForSelector('.card[data-id="gin-tonic"] img.ok[src^="blob:"]');
   assert.equal(await page.isHidden('#detail'), true, 'Neuladen nach Schließen öffnet das Rezept nicht erneut');
 
   await openRecipe(page, 'gin-tonic');
   await page.click('[data-act="photo"]');
   await page.click('[data-sheet="reset"]');
-  await page.waitForFunction(() => !document.querySelector('[data-hero] img'));
+  await page.waitForFunction(() => !document.querySelector('[data-hero] img[src^="blob:"]'));
   await page.reload();
   await page.waitForSelector('.card');
-  assert.equal(await page.$('.card[data-id="gin-tonic"] img'), null);
+  assert.equal(await page.getAttribute('.card[data-id="gin-tonic"] img', 'src'), 'img/gin-tonic.webp', 'Produktbild ist zurück');
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -332,7 +383,7 @@ test('Getränkeauswahl: ausblenden wirkt auf Übersicht, Filter, Suche und Varia
   await page.waitForSelector('#sheet.open');
   assert.equal(await page.textContent('#selCount'), `${data.recipes.length} von ${data.recipes.length} sichtbar`);
 
-  // Sarti (einziger Spritz) und Passion Fruit Mojito ausblenden
+  // Sarti und Passion Fruit Mojito ausblenden
   await page.click('[data-toggle="sarti-spritz"]');
   await page.click('[data-toggle="passion-fruit-mojito"]');
   assert.equal(await page.getAttribute('[data-toggle="sarti-spritz"]', 'aria-checked'), 'false');
@@ -343,7 +394,7 @@ test('Getränkeauswahl: ausblenden wirkt auf Übersicht, Filter, Suche und Varia
   let list = await ids();
   assert.ok(!list.includes('sarti-spritz') && !list.includes('passion-fruit-mojito'));
   assert.equal(list.length, data.recipes.length - 2);
-  assert.ok(!(await chips()).includes('Spritz'), 'Filter-Chip ohne sichtbare Drinks verschwindet');
+  assert.ok((await chips()).includes('Spritz'), 'Filter-Chip bleibt, solange der Aperol Spritz sichtbar ist');
   assert.equal(await page.$('.card[data-id="mojito"] [data-open="passion-fruit-mojito"]'), null, 'Variations-Chip ausgeblendet');
   assert.equal(await page.textContent('#manageCount'), '2');
   assert.match(await page.textContent('#hiddenNote'), /2 Getränke ausgeblendet/);
@@ -362,7 +413,7 @@ test('Getränkeauswahl: ausblenden wirkt auf Übersicht, Filter, Suche und Varia
   for (const id of ['ube-espresso-martini', 'ube-colada', 'ube-white-russian']) await page.click(`[data-toggle="${id}"]`);
   await page.click('[data-sheet="done"]');
   await page.waitForSelector('#sheet', { state: 'hidden' });
-  assert.ok(!(await chips()).includes('Ube'));
+  assert.ok(!(await chips()).includes('Ube'), 'Filter-Chip ohne sichtbare Drinks verschwindet');
   assert.equal(await page.getAttribute('[data-filter="all"]', 'aria-pressed'), 'true');
   assert.equal((await ids()).length, data.recipes.length - 5);
 

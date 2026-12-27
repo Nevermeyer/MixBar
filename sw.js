@@ -1,7 +1,7 @@
 // MixBar Service Worker – App offline verfügbar, Updates kommen trotzdem sofort an.
 //   App-Dateien (HTML, JS, CSS, Rezepte): erst Netz, offline aus dem Cache
 //   Bilder & Schriften: aus dem Cache, im Hintergrund auffrischen
-const VERSION = 'mixbar-v10';
+const VERSION = 'mixbar-v11';
 const SHELL = [
   './',
   'index.html',
@@ -20,6 +20,19 @@ const SHELL = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',
+  'img/sarti-spritz.webp',
+  'img/gin-tonic.webp',
+  'img/mojito.webp',
+  'img/passion-fruit-mojito.webp',
+  'img/espresso-martini.webp',
+  'img/ube-espresso-martini.webp',
+  'img/pina-colada.webp',
+  'img/ube-colada.webp',
+  'img/white-russian.webp',
+  'img/ube-white-russian.webp',
+  'img/aperol-spritz.webp',
+  'img/spicy-margarita.webp',
+  'img/paloma.webp',
 ];
 const NET_TIMEOUT = 4000; // danach (schlechtes Netz) lieber die gespeicherte Version zeigen
 

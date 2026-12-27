@@ -29,7 +29,7 @@ export const GROUPS = [
   ['Liköre & Aperitifs', /likör|liqueur|sarti|aperol|campari|amaretto|triple sec|cointreau|bitter|chartreuse|kahl/i],
   ['Säfte, Sirups & Cremes', /saft|sirup|syrup|creme|crème|püree|nektar|grenadine/i],
   ['Filler', /soda|tonic|ginger|cola|limonade|wasser|bier|sprite/i],
-  ['Frisches & Kühlschrank', /limette|zitrone|orange|grapefruit|minz|maracuja|ananas|beere|gurke|sahne|milch|ei\b|eiweiß|espresso|kaffee|kokos/i],
+  ['Frisches & Kühlschrank', /limette|zitrone|orange|grapefruit|minz|maracuja|ananas|beere|gurke|sahne|milch|ei\b|eiweiß|espresso|kaffee|kokos|jalape|chili|ingwer/i],
 ];
 export const groupOf = (name) => (GROUPS.find(([, re]) => re.test(name)) || ['Sonstiges'])[0];
 

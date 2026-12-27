@@ -3,6 +3,8 @@
 Cocktail-Rezepte als mobile-first Web-App (PWA, offline-fähig) – gebaut fürs Handy oder iPad neben dem Shaker.
 
 - **Übersicht:** kompaktes Raster (2 Spalten am Handy, 4+ am iPad) mit Bild, Name, Glas und Variationen; über ⚙︎ auf „Ausführlich“ umschaltbar (One-Pager-Karte mit allen Zutaten und Garnitur)
+- **Design „Liquid Glass“:** farbiges Bar-Licht im Hintergrund, darüber schwebende Glas-Ebenen mit Lichtkante; Fotos füllen die Karte, der Text liegt auf einer Glasplatte. Wer am Gerät „Transparenz reduzieren“ einstellt, bekommt deckende Flächen (sofern der Browser das meldet)
+- **Im Trend:** Top 3 über der Übersicht. Gepflegt in `data/recipes.json` über `"trend": { "rank": 1, "why": "…", "source": "…" }` (Ränge 1–3 je einmal)
 - **Filter:** Kategorien, Sammlungen, ♥ Favoriten, „Zuletzt gemixt“ und „Jetzt mixbar“ – mit Trefferzahl und „Filter zurücksetzen“
 - **Mix-Modus:** Zutaten abhaken + Portionsrechner (1–30 Drinks inkl. Flaschenbedarf, Einkaufsliste teilen) → Glas → ein Schritt pro Screen → Garnieren & Servieren. Fortschritt nach Phasen (Vorbereiten · Mixen · Servieren), Zutatenliste jederzeit über das Listen-Symbol
 - Wischen oder große Buttons, Timer bei Shake-/Rühr-Schritten, Display bleibt an (Wake Lock)
