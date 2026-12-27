@@ -2,17 +2,18 @@
 
 Cocktail-Rezepte als mobile-first Web-App (PWA, offline-fähig) – gebaut fürs Handy oder iPad neben dem Shaker.
 
-- **Übersicht:** kompaktes Raster (2 Spalten am Handy, 4+ am iPad) mit Bild, Name, Glas und Variationen; über ⚙︎ auf „Ausführlich“ umschaltbar (One-Pager-Karte mit allen Zutaten und Garnitur)
+- **Übersicht:** ruhiges Foto-Raster (2 Spalten am Handy, 4+ am iPad), nur Foto und Name; Favoriten tragen ein Herz. Über ⚙︎ auf „Ausführlich“ umschaltbar (One-Pager-Karte mit allen Zutaten, Garnitur und Variationen)
+- **Herkunft & Geschichte:** im Mix-Modus unter dem Namen – eine Zeile mit Ort und Jahr, aufgeklappt Erfinder, Geschichte, ein Fakt und Quellen
 - **Design „Liquid Glass“:** farbiges Bar-Licht im Hintergrund, darüber schwebende Glas-Ebenen mit Lichtkante; Fotos füllen die Karte, der Text liegt auf einer Glasplatte. Wer am Gerät „Transparenz reduzieren“ einstellt, bekommt deckende Flächen (sofern der Browser das meldet)
 - **Im Trend:** Top 3 über der Übersicht. Gepflegt in `data/recipes.json` über `"trend": { "rank": 1, "why": "…", "source": "…" }` (Ränge 1–3 je einmal)
 - **Filter:** Kategorien, Sammlungen, ♥ Favoriten, „Zuletzt gemixt“ und „Jetzt mixbar“ – mit Trefferzahl und „Filter zurücksetzen“
 - **Mix-Modus:** Zutaten abhaken + Portionsrechner (1–30 Drinks inkl. Flaschenbedarf, Einkaufsliste teilen) → Glas → ein Schritt pro Screen → Garnieren & Servieren. Fortschritt nach Phasen (Vorbereiten · Mixen · Servieren), Zutatenliste jederzeit über das Listen-Symbol
 - Wischen oder große Buttons, Timer bei Shake-/Rühr-Schritten, Display bleibt an (Wake Lock)
-- **Was kann ich mixen?** Unter „Meine Bar → Zu Hause“ anhaken, was da ist (gruppiert nach Spirituosen, Likören, Säften, Fillern, Frischem; mit Suche). Sofort steht dort, wie viele Drinks gehen und bei wie vielen nur eine Zutat fehlt; „+1 mixbar“ zeigt, welcher Einkauf am meisten bringt. In der Übersicht filtern „Kann ich mixen“ und „Fehlt 1“, Karten zeigen „Alles da“ oder „Fehlt: …“, der Mix-Modus und die Einkaufsliste markieren fehlende Zutaten. Mixxer schlägt „Mit meinen Zutaten“ einen neuen Drink vor. Garnitur und optionale Zutaten zählen nicht; „Limettensaft“ zählt als Limette.
+- **Was kann ich mixen?** Unter „Meine Bar → Zu Hause“ anhaken, was da ist (gruppiert nach Spirituosen, Likören, Säften, Fillern, Frischem; mit Suche). Sofort steht dort, wie viele Drinks gehen und bei wie vielen nur eine Zutat fehlt; „+1 mixbar“ zeigt, welcher Einkauf am meisten bringt. In der Übersicht filtern „Kann ich mixen“ und „Fehlt 1“, Karten zeigen, was fehlt (kompakt nur im Filter „Fehlt 1“), der Mix-Modus und die Einkaufsliste markieren fehlende Zutaten. Mixxer schlägt „Mit meinen Zutaten“ einen neuen Drink vor. Garnitur und optionale Zutaten zählen nicht; „Limettensaft“ zählt als Limette.
 - **Drinks ausblenden:** unter „Meine Bar → Drinks ausblenden“ – ausgeblendete Drinks verschwinden aus Übersicht, Filtern und Suche („Alle aus“ und Löschen mit „Rückgängig“)
 - **cl / oz / Cups:** in den Einstellungen (⚙︎) und im Mix-Modus. **Cups** zeigt alles in deinen eigenen Messbechern (Standard 1,5 cl und 3 cl, bis zu drei Größen in cl oder oz einstellbar), z. B. „1× 3 cl + 1× 1,5 cl“. Damit das aufgeht, wird das ganze Rezept um höchstens 20–25 % skaliert – mal etwas mehr, mal etwas weniger, das Verhältnis der Zutaten bleibt so gut wie gleich. Der Mix-Modus zeigt die Rezeptmenge zum Vergleich und wie viel größer/kleiner der Drink wird; die Einkaufsliste bleibt in cl. Sonst: Umrechnung nach Bar-Faustregel **1 oz ≈ 3 cl, ½ oz ≈ 1,5 cl**, gerundet auf Viertel bzw. Drittel (`≈` markiert gerundete Werte)
 - **Mixxer:** Chat-Barkeeper (Button unten rechts), der per Claude neue Rezepte anlegt – siehe unten
-- **Bilder:** Fotos pro Rezept (siehe [`docs/BILDER.md`](docs/BILDER.md)) oder eigene Fotos per Kamera/Upload (lokal in IndexedDB). Ohne Foto zeichnet die App eine Illustration, die aus den Rezeptdaten zusammengesetzt wird: Glas, Eis, Optik der Flüssigkeit, Zutaten im Glas und alle Garnituren
+- **Bilder:** Fotos pro Rezept (siehe [`docs/BILDER.md`](docs/BILDER.md)) oder eigene Fotos per Kamera/Upload (lokal in IndexedDB). Bis ein Foto geladen ist, läuft ein Ladebalken; schlägt es fehl, versucht die App es erneut, sobald wieder Netz da ist. Rezepte ohne Foto (z. B. von Mixxer) zeigen in der Übersicht „Noch kein Foto“, im Mix-Modus eine Illustration aus den Rezeptdaten
 
 ## Live
 
@@ -50,6 +51,7 @@ Alle Rezepte liegen in [`data/recipes.json`](data/recipes.json). Ein Eintrag:
 | `ingredients[]` | `name`, `amount`, optional `amountMax` (Spanne), `unit` (`cl`, `Schuss`, `""` für Stückzahlen), `note`, `optional`, `garnish`, `plural`, `perUnitCl`, `bottle: { size (cl), label, labelPlural }` für den Flaschenrechner |
 | `steps[]` | `title`, `text`, optional `timer` (Sekunden). `{{0}}` im Text setzt Zutat 0 mit Menge ein |
 | `garnish` | `text`, `how`, `options[]` |
+| `story` | `origin`, `year`, `creator`, `text[]` (Absätze), `fact`, `sources[]` (`name`, `url`) – Umstrittenes als solches benennen |
 | `tips[]` | Tipps auf dem Servier-Screen |
 
 Nach dem Ändern einfach neu laden – `recipes.json` wird immer zuerst frisch aus dem Netz geholt. Bei Änderungen an App-Dateien `VERSION` in `sw.js` hochzählen.

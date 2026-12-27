@@ -52,12 +52,15 @@ test('Übersicht zeigt alle Rezepte, Variationen direkt nach der Basis', async (
     const bi = ids.indexOf(r.variationOf);
     const vi = ids.indexOf(r.id);
     assert.ok(vi > bi, `${r.id} steht nach ${r.variationOf}`);
-    assert.ok(await page.$(`.card[data-id="${r.variationOf}"] [data-open="${r.id}"]`), `Variations-Chip ${r.id}`);
   }
-  // Kompakt: Name, Glas, Methode, Anzahl Zutaten
-  assert.match(await page.textContent('.card[data-id="sarti-spritz"]'), /Sarti Spritz[\s\S]*Weinglas · Gebaut im Glas · 3 Zutaten/);
+  // Kompakt: nur Foto und Name, keine Illustration
+  assert.equal((await page.innerText('.card[data-id="sarti-spritz"] .tile-body')).replace(/\s*– Mix-Modus starten/, '').trim(), 'Sarti Spritz');
+  assert.equal(await page.$('#grid .art-wrap, #grid .eyebrow, #grid .chip, #grid .fav'), null);
   // Ausführlich = One-Pager: Name, Glas, Zutaten, Methode, Garnitur
   await setting(page, '[data-view="detail"]');
+  for (const r of data.recipes.filter((x) => x.variationOf)) {
+    assert.ok(await page.$(`.card[data-id="${r.variationOf}"] [data-open="${r.id}"]`), `Variations-Chip ${r.id}`);
+  }
   const sarti = await page.textContent('.card[data-id="sarti-spritz"]');
   for (const s of ['Sarti Spritz', 'Weinglas', 'Gebaut im Glas', '6 cl', 'Sarti Rosa', '9 cl', '1 Schuss', 'Orangen- oder Grapefruitscheibe']) assert.ok(sarti.includes(s), s);
   assert.deepEqual(errors, []);
@@ -130,6 +133,41 @@ test('Produktbilder: jedes hinterlegte Foto lädt, im Mix-Modus mit Bildnachweis
   await ctx.close();
 });
 
+test('Fotos: Ladebalken bis zum Laden, Hinweis bei Fehler, neuer Versuch sobald wieder Netz da ist', async () => {
+  const { ctx, page } = await open({ serviceWorkers: 'block' });
+  let mode = 'hold';
+  let release;
+  const held = new Promise((r) => { release = r; });
+  await page.route('**/img/*.webp', async (route) => {
+    if (mode === 'hold') await held;
+    return mode === 'ok' ? route.continue() : route.abort();
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  const card = '.card[data-id="sarti-spritz"]';
+  await page.waitForSelector(`${card} [role="progressbar"]`, { state: 'visible' });
+  mode = 'fail';
+  release();
+  await page.waitForSelector(`${card} .ph-load.err .ph-err`, { state: 'visible' });
+  mode = 'ok';
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await page.waitForSelector(`${card} .media > img.ok`);
+  await page.waitForSelector(`${card} [role="progressbar"]`, { state: 'hidden' });
+  await ctx.close();
+});
+
+test('Herkunft & Geschichte im Mix-Modus: Eckdaten sofort, Text mit Quellen zum Aufklappen', async () => {
+  const { ctx, page, errors } = await open();
+  await openRecipe(page, 'aperol-spritz');
+  assert.match(await page.innerText('.story summary'), /Venetien, Italien · 1950er/);
+  assert.equal(await page.isVisible('.story p'), false);
+  await page.click('.story summary');
+  await page.waitForSelector('.story p', { state: 'visible' });
+  const t = await page.innerText('.story');
+  for (const s of ['Barbieri', '1919', 'Schon gewusst?', 'Im Trend, Platz 1', 'Quellen:']) assert.ok(t.includes(s), s);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('Sarti Spritz: Portionsrechner, Checkliste und alle Schritte', async () => {
   const { ctx, page, errors } = await open();
   await openRecipe(page, 'sarti-spritz');
@@ -179,7 +217,7 @@ test('Sarti Spritz: Portionsrechner, Checkliste und alle Schritte', async () => 
   assert.equal(await page.textContent('#dNum'), 'Servieren');
   assert.equal(await page.textContent('#nextLbl'), 'Prost – fertig');
   assert.ok((await page.textContent('.slide-serve')).includes('Orangen- oder Grapefruitscheibe'));
-  assert.ok(await page.$('.slide-serve [data-target] .art'), 'Zielbild vorhanden');
+  assert.ok(await page.$('[data-target] > img'), 'Zielbild vorhanden');
 
   await next(page); // schließt
   await page.waitForSelector('#detail', { state: 'hidden' });
@@ -350,7 +388,7 @@ test('Handy: kein horizontales Scrollen, Buttons groß genug', async () => {
   const seen = await page.$$eval('.card', (c) => c.filter((x) => x.getBoundingClientRect().top < innerHeight).length);
   assert.ok(seen >= 4, `nur ${seen} Drinks sichtbar`);
   // Touch-Ziele mindestens 40 px
-  for (const sel of ['.fav', '.manage-btn', '[data-act="settings"]', '.fchip']) {
+  for (const sel of ['.manage-btn', '[data-act="settings"]', '.fchip']) {
     const box = await (await page.$(sel)).boundingBox();
     assert.ok(box.height >= 39.5 && box.width >= 39.5, `${sel} ${JSON.stringify(box)}`); // Subpixel-Rundung
   }
@@ -395,7 +433,10 @@ test('Getränkeauswahl: ausblenden wirkt auf Übersicht, Filter, Suche und Varia
   assert.ok(!list.includes('sarti-spritz') && !list.includes('passion-fruit-mojito'));
   assert.equal(list.length, data.recipes.length - 2);
   assert.ok((await chips()).includes('Spritz'), 'Filter-Chip bleibt, solange der Aperol Spritz sichtbar ist');
+  await setting(page, '[data-view="detail"]');
+  assert.ok(await page.$('.card[data-id="espresso-martini"] [data-open="ube-espresso-martini"]'));
   assert.equal(await page.$('.card[data-id="mojito"] [data-open="passion-fruit-mojito"]'), null, 'Variations-Chip ausgeblendet');
+  await setting(page, '[data-view="compact"]');
   assert.equal(await page.textContent('#manageCount'), '2');
   assert.match(await page.textContent('#hiddenNote'), /2 Getränke ausgeblendet/);
 
@@ -550,7 +591,7 @@ test('Mixxer: Schlüssel einrichten, Rezept per Chat anlegen, hinzufügen, öffn
   assert.equal(await page.innerHTML('.mx-msg.bot >> nth=1'), 'Gern – ein <b>Negroni</b>.');
   await page.click('.mx-add');
   assert.match(await page.textContent('.mx-add'), /Hinzugefügt/);
-  assert.ok(await page.$('.card[data-id="negroni"] .badge'), 'Karte mit Mixxer-Badge');
+  assert.match(await page.textContent('.card[data-id="negroni"] .no-photo'), /Noch kein Foto/);
 
   // Folgenachricht enthält das Ergebnis des Werkzeugs
   await page.fill('#mxText', 'Danke!');
@@ -591,7 +632,11 @@ test('Favoriten, zuletzt gemixt, Filter zurücksetzen', async () => {
   const { ctx, page, errors } = await open();
   const ids = () => page.$$eval('.card', (c) => c.map((x) => x.dataset.id));
   assert.equal(await page.$('[data-filter="fav"]'), null);
-  await page.click('.card[data-id="mojito"] .fav');
+  // Favorit im Mix-Modus setzen – die Kachel zeigt das Herz danach
+  await openRecipe(page, 'mojito');
+  await page.click('.hero-tools .fav');
+  await page.click('[data-act="close"]');
+  await page.waitForSelector('#detail', { state: 'hidden' });
   assert.equal(await page.getAttribute('.card[data-id="mojito"] .fav', 'aria-pressed'), 'true');
   await page.click('[data-filter="fav"]');
   await page.waitForTimeout(400);
@@ -609,7 +654,7 @@ test('Favoriten, zuletzt gemixt, Filter zurücksetzen', async () => {
   await page.waitForSelector('#detail', { state: 'hidden' });
   await page.click('[data-filter="recent"]');
   await page.waitForTimeout(400);
-  assert.deepEqual(await ids(), ['gin-tonic', 'white-russian']);
+  assert.deepEqual(await ids(), ['gin-tonic', 'white-russian', 'mojito']);
   await page.reload();
   await page.waitForSelector('[data-filter="fav"]');
   assert.equal(await page.getAttribute('.card[data-id="mojito"] .fav', 'aria-pressed'), 'true');
@@ -647,7 +692,6 @@ test('Was kann ich mixen: Zutaten zu Hause auswählen, Ergebnis sofort, Filter u
   await page.waitForSelector('#sheet', { state: 'hidden' });
   assert.deepEqual(await ids(), ['white-russian']);
   assert.match(await page.textContent('[data-filter="can"]'), /Kann ich mixen · 1/);
-  assert.match(await page.textContent('.card[data-id="white-russian"] .miss'), /Alles da/);
 
   // „Fehlt 1“ zeigt, was mit einer Zutat mehr ginge
   await page.click('[data-filter="almost"]');

@@ -1,7 +1,7 @@
 # Drink-Fotos
 
-Die App zeigt pro Rezept ein Foto, wenn eins hinterlegt ist – sonst die gezeichnete Illustration aus `js/art.js`.
-Die Illustration bleibt auch mit Foto als Platzhalter darunter liegen, bis das Bild geladen ist.
+Die App zeigt pro Rezept ein Foto, bis zum Laden mit Ladebalken. Ohne Foto steht in der Übersicht „Noch kein Foto“,
+im Mix-Modus die gezeichnete Illustration aus `js/art.js`.
 
 ## Bildsprache (für alle Fotos gleich)
 

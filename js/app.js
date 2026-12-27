@@ -170,21 +170,30 @@ const isMissingIng = (ing) => state.barSet && !ing.garnish && !ing.optional && !
 
 /* ───────────────────────── Medien ───────────────────────── */
 
-function mediaHTML(r, { lazy = false } = {}) {
+/** `tile`: Kachel in der Übersicht – dort nur Fotos, keine Illustration. */
+function mediaHTML(r, { lazy = false, tile = false } = {}) {
   const own = state.photos.get(r.id);
   const img = typeof r.image === 'object' && r.image ? r.image : { src: r.image };
   const src = own || img.src;
-  const art = `<div class="art-wrap">${drinkArt(r)}</div>`;
   const credit = !own && img.src && r.imageCredit ? `<span class="credit">${esc(r.imageCredit)}</span>` : '';
-  if (!src) return art;
-  // Illustration bleibt darunter liegen: sie ist der Platzhalter, bis das Foto geladen ist
+  if (!src) {
+    return tile
+      ? `<div class="no-photo">${glassIcon(r.glass.type)}<span>Noch kein Foto</span></div>`
+      : `<div class="art-wrap">${drinkArt(r)}</div>`;
+  }
+  // Ladebalken liegt unter dem Foto, bis es da ist; bei einem Fehler steht dort ein Hinweis
+  const load = '<div class="ph-load"><span class="ph-bar" role="progressbar" aria-label="Foto wird geladen"><i></i></span><span class="ph-err">Foto nicht geladen</span></div>';
   const set = !own && img.srcset ? ` srcset="${esc(img.srcset)}" sizes="${esc(img.sizes || '(min-width: 768px) 33vw, 50vw')}"` : '';
-  return `${art}<img src="${esc(src)}"${set} alt="${esc(r.name)}" decoding="async"${lazy ? ' loading="lazy"' : ''} onload="this.classList.add('ok')" onerror="this.remove()">${credit}`;
+  return `${load}<img src="${esc(src)}"${set} alt="${esc(r.name)}" decoding="async"${lazy ? ' loading="lazy"' : ''} onload="this.classList.add('ok')" onerror="this.previousElementSibling.classList.add('err');this.remove()">${credit}`;
 }
 
 function refreshMedia(id) {
   const r = byId(id);
-  $$(`[data-media="${id}"]`).forEach((el) => { el.innerHTML = mediaHTML(r); });
+  $$(`[data-media="${id}"]`).forEach((el) => { el.innerHTML = mediaHTML(r, { tile: !!el.closest('.card, .trend') }); });
+}
+/** Fehlgeschlagene Fotos noch einmal laden (z. B. wenn das Netz wieder da ist). */
+function retryPhotos() {
+  new Set($$('.ph-load.err').map((el) => el.closest('[data-media]').dataset.media)).forEach(refreshMedia);
 }
 
 /* ───────────────────────── Übersicht ───────────────────────── */
@@ -227,28 +236,41 @@ function favBtn(r) {
   return `<button class="fav" data-fav="${r.id}" aria-pressed="${on}" aria-label="${esc(r.name)} ${on ? 'aus Favoriten entfernen' : 'als Favorit merken'}">${ICON.heart}</button>`;
 }
 
+/** Kompakte Ansicht: nur Foto und Name – alles Weitere steht im Mix-Modus. */
+function tileHTML(r, i, miss) {
+  return `<article class="card tile${miss.length ? ' is-missing' : ''}" data-id="${r.id}" style="--drink:${r.color};--accent:${r.accent};--i:${i}">
+    <div class="media" data-media="${r.id}">${mediaHTML(r, { lazy: i > 3, tile: true })}</div>
+    ${state.favs.has(r.id) ? favBtn(r) : ''}
+    <div class="tile-body">
+      <h2 class="name"><button class="card-link" data-go="${r.id}">${esc(r.name)}<span class="sr-only"> – Mix-Modus starten</span></button></h2>
+      ${state.filter === 'almost' && miss.length ? `<p class="miss">Fehlt: ${miss.map((x) => esc(x.name)).join(', ')}</p>` : ''}
+    </div>
+  </article>`;
+}
+
 function cardHTML(r, i) {
   const base = r.variationOf && byId(r.variationOf);
   const vars = state.recipes.filter((v) => v.variationOf === r.id && isVisible(v));
   const ings = r.ingredients.filter((x) => !x.garnish);
   const miss = missingFor(r);
   const detail = state.view === 'detail';
+  if (!detail) return tileHTML(r, i, miss);
   const eyebrow = `${base ? `Variation von ${esc(base.name)}` : esc(r.category)}${r.custom ? '<span class="badge">Mixxer</span>' : ''}`;
   return `<article class="card${base ? ' is-variation' : ''}${miss.length ? ' is-missing' : ''}" data-id="${r.id}" style="--drink:${r.color};--accent:${r.accent};--i:${i}">
-    <div class="media" data-media="${r.id}">${mediaHTML(r, { lazy: i > 3 })}</div>
+    <div class="media" data-media="${r.id}">${mediaHTML(r, { lazy: i > 3, tile: true })}</div>
     ${r.trend ? '<span class="trend-tag">Im Trend</span>' : ''}
     ${favBtn(r)}
     <div class="card-body">
       <p class="eyebrow">${eyebrow}</p>
       <h2 class="name"><button class="card-link" data-go="${r.id}">${esc(r.name)}<span class="sr-only"> – Mix-Modus starten</span></button></h2>
-      ${detail ? metaChips(r) : `<p class="card-sub">${esc(r.glass.name)} · ${esc(r.method)} · ${plural(ings.length, 'Zutat', 'Zutaten')}</p>`}
+      ${metaChips(r)}
       ${miss.length ? `<p class="miss">Fehlt: ${miss.map((x) => esc(x.name)).join(', ')}</p>` : state.barSet ? '<p class="miss ok">Alles da</p>' : ''}
-      ${detail ? `<ul class="ings">
+      <ul class="ings">
         ${ings.map((x) => `<li><span class="amt">${amountText(x)}</span><span class="iname">${esc(x.name)}${x.note ? ` <small>${esc(x.note)}</small>` : ''}${x.optional ? ' <small>optional</small>' : ''}</span></li>`).join('')}
       </ul>
-      <p class="garnish">${ICON.leaf}<span><b>Garnitur</b>${esc(r.garnish.text)}</span></p>` : ''}
-      ${vars.length ? `<div class="variants">${detail ? '<span>Variationen</span>' : ''}${vars.map((v) => `<button class="vchip" data-open="${v.id}" style="--drink:${v.color};--accent:${v.accent}"><span class="sr-only">Variation </span>${esc(v.name)}</button>`).join('')}</div>` : ''}
-      ${detail ? `<div class="card-cta" aria-hidden="true"><span>Mixen</span>${ICON.arrowR}</div>` : ''}
+      <p class="garnish">${ICON.leaf}<span><b>Garnitur</b>${esc(r.garnish.text)}</span></p>
+      ${vars.length ? `<div class="variants"><span>Variationen</span>${vars.map((v) => `<button class="vchip" data-open="${v.id}" style="--drink:${v.color};--accent:${v.accent}"><span class="sr-only">Variation </span>${esc(v.name)}</button>`).join('')}</div>` : ''}
+      <div class="card-cta" aria-hidden="true"><span>Mixen</span>${ICON.arrowR}</div>
     </div>
   </article>`;
 }
@@ -284,8 +306,8 @@ function renderTrends() {
   if (el.hidden) { el.innerHTML = ''; return; }
   el.innerHTML = `<h2 class="trends-h" id="trendsTitle">Im Trend</h2>
     <div class="trend-rail">${top.map((r) => `<button class="trend" data-open="${r.id}" style="--drink:${r.color};--accent:${r.accent}">
-      <span class="trend-img media" data-media="${r.id}">${mediaHTML(r)}</span>
-      <span class="trend-body"><b class="trend-name"><i>${r.trend.rank}</i>${esc(r.name)}</b><span class="trend-why">${esc(r.trend.why)}</span><small>${esc(r.trend.source)}</small></span>
+      <span class="trend-img media" data-media="${r.id}">${mediaHTML(r, { tile: true })}</span>
+      <b class="trend-name"><i>${r.trend.rank}</i>${esc(r.name)}</b>
     </button>`).join('')}</div>`;
 }
 
@@ -328,7 +350,7 @@ function toggleFav(id) {
     b.setAttribute('aria-label', `${byId(id).name} ${on ? 'aus Favoriten entfernen' : 'als Favorit merken'}`);
   });
   renderChips();
-  if (state.filter === 'fav') renderGrid();
+  if (state.filter === 'fav' || state.view === 'compact') renderGrid(); // Herz auf der Kachel nur bei Favoriten
   toast(on ? 'Als Favorit gemerkt' : 'Aus Favoriten entfernt');
 }
 function addRecent(id) {
@@ -420,7 +442,7 @@ function openSettings() {
         ${[0, 1, 2].map((i) => `<label class="cup-field"><span class="sr-only">Becher ${i + 1}</span><input type="number" inputmode="decimal" min="0" max="30" step="0.25" data-cup="${i}" value="${state.cups.sizes[i] ?? ''}" placeholder="${i === 2 ? '–' : ''}" aria-label="Becher ${i + 1} (${state.cups.unit})"></label>`).join('')}
         <div class="units" role="group" aria-label="Maßeinheit der Cups">${['cl', 'oz'].map((u) => `<button data-cupunit="${u}" aria-pressed="${state.cups.unit === u}"${state.cups.unit === u ? ' class="on"' : ''}>${u}</button>`).join('')}</div>
       </div></div>
-    <div class="set-row"><div><b>Ansicht</b><small>Kompakt zum Auswählen, ausführlich mit allen Zutaten</small></div>
+    <div class="set-row"><div><b>Ansicht</b><small>Kompakt nur mit Fotos, ausführlich mit allen Zutaten</small></div>
       <div class="units" role="group" aria-label="Ansicht">${[['compact', 'Kompakt'], ['detail', 'Ausführlich']].map(([v, l]) =>
         `<button data-view="${v}" aria-pressed="${state.view === v}"${state.view === v ? ' class="on"' : ''}>${l}</button>`).join('')}</div></div>
     <button class="sheet-btn" data-sheet="done">Fertig</button>`, { label: 'Einstellungen' });
@@ -677,6 +699,23 @@ function timerHTML(sec) {
   </button>`;
 }
 
+/** Herkunft, Entstehung und Geschichte – eine Zeile mit den Eckdaten, der Rest zum Aufklappen. */
+function storyHTML(r) {
+  const s = r.story;
+  if (!s) return '';
+  const facts = [['Herkunft', s.origin], ['Entstanden', s.year], ['Erfunden von', s.creator]].filter(([, v]) => v);
+  const link = (x) => (/^https:\/\//.test(x.url || '') ? `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.name)}</a>` : esc(x.name));
+  const teaser = [s.origin, s.year].filter(Boolean).join(' · ');
+  return `<details class="story">
+    <summary><span><b>Herkunft &amp; Geschichte</b><small>${esc(teaser)}</small></span></summary>
+    ${facts.length ? `<dl class="story-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+    ${(s.text || []).map((x) => `<p>${esc(x)}</p>`).join('')}
+    ${s.fact ? `<p class="tip">${ICON.bulb}<span><b>Schon gewusst?</b> ${esc(s.fact)}</span></p>` : ''}
+    ${r.trend ? `<p><b>Im Trend, Platz ${r.trend.rank}:</b> ${esc(r.trend.why)} <small>(${esc(r.trend.source)})</small></p>` : ''}
+    <p class="story-src">${s.sources?.length ? `Quellen: ${s.sources.map(link).join(' · ')}` : r.custom ? 'Von Claude geschrieben, nicht mit Quellen geprüft.' : ''}</p>
+  </details>`;
+}
+
 function slideHTML(r, s, i) {
   const n = state.portions;
   switch (s.kind) {
@@ -689,6 +728,7 @@ function slideHTML(r, s, i) {
           <p class="eyebrow">${base ? `Variation von ${esc(base.name)}` : esc(r.category)}</p>
           <h2 class="d-name">${esc(r.name)}</h2>
           ${metaChips(r)}
+          ${storyHTML(r)}
           <div class="prep-cols">
             <div class="block" data-portions>${portionsHTML()}</div>
             <div class="block" data-checklist>${checklistHTML(r)}</div>
@@ -1236,6 +1276,7 @@ function offerLinkKey(key) {
 /* ───────────────────────── Events ───────────────────────── */
 
 function bindEvents() {
+  window.addEventListener('online', retryPhotos);
   $('#grid').addEventListener('click', (e) => {
     const f = e.target.closest('[data-fav]');
     if (f) { e.stopPropagation(); toggleFav(f.dataset.fav); return; }

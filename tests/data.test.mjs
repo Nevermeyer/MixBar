@@ -109,3 +109,13 @@ test('Trends: Ränge 1–3 je einmal, mit Begründung und Quelle', () => {
   assert.deepEqual(t.map((x) => x.rank).sort(), [1, 2, 3]);
   t.forEach((x) => assert.ok(x.why && x.source));
 });
+
+test('Jedes Rezept hat Herkunft, Entstehung, Geschichte und Quellen', () => {
+  for (const r of data.recipes) {
+    const s = r.story;
+    for (const k of ['origin', 'year', 'creator', 'fact']) assert.ok(s?.[k], `story.${k} (${r.id})`);
+    assert.ok(s.text.length && s.text.every(Boolean), `story.text (${r.id})`);
+    assert.ok(s.sources.length, `story.sources (${r.id})`);
+    s.sources.forEach((q) => { assert.ok(q.name); assert.match(q.url, /^https:\/\//); });
+  }
+});
