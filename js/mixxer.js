@@ -21,7 +21,7 @@ export const RECIPE_TOOL = {
   input_schema: {
     type: 'object',
     additionalProperties: false,
-    required: ['name', 'category', 'variationOf', 'color', 'accent', 'glass', 'ice', 'method', 'art', 'ingredients', 'steps', 'garnish', 'tips'],
+    required: ['name', 'category', 'variationOf', 'color', 'accent', 'glass', 'ice', 'method', 'art', 'ingredients', 'steps', 'garnish', 'tips', 'story'],
     properties: {
       name: str('Name des Drinks'),
       category: str('Kategorie, möglichst eine vorhandene (z. B. Spritz, Highball, Short Drink, Tropical, Creamy, Sour, Alkoholfrei)'),
@@ -100,6 +100,19 @@ export const RECIPE_TOOL = {
         },
       },
       tips: { type: 'array', items: { type: 'string' }, description: '1–3 kurze Profi-Tipps' },
+      story: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['origin', 'year', 'creator', 'text', 'fact'],
+        description: 'Herkunft und Geschichte des Drinks. Nur gesichertes Wissen; Unbekanntes oder Umstrittenes so benennen',
+        properties: {
+          origin: str('Ort und Land, z. B. "Florenz, Italien"; bei Eigenkreationen "Eigenkreation"'),
+          year: str('Entstehung, z. B. "1919" oder "um 1950"; leer, wenn unbekannt'),
+          creator: str('Erfinder, sonst "Unbekannt"; bei Eigenkreationen "Mixxer"'),
+          text: { type: 'array', items: { type: 'string' }, description: '1–2 kurze Absätze zur Geschichte' },
+          fact: str('Ein überraschender, belegbarer Fakt; sonst leer'),
+        },
+      },
     },
   },
 };
@@ -117,6 +130,7 @@ Regeln für Rezepte:
 - Timer (Sekunden) bei Shaken (meist 12–15) und Rühren (meist 20–30).
 - Ein Schritt zum Glas (Vorkühlen, Eis) ist nicht nötig – das zeigt die App separat. Die Garnitur gehört nicht in die Schritte, sondern in garnish.
 - Illustration (art): garnish listet jede sichtbare Garnitur (z. B. Minzzweig + Limettenrad + Strohhalm), inside zeigt, was im Glas schwimmt (gemuddelte Limette, Minzblätter …), texture beschreibt die Optik (cremig, Schaum, Kohlensäure, Schicht). Das Bild soll zu den Zutaten passen.
+- Geschichte (story): Herkunft, Entstehungszeit und Erfinder knapp und ehrlich. Nichts erfinden – Legenden und Streitfälle als solche kennzeichnen.
 - variationOf nur setzen, wenn es klar eine Variation eines vorhandenen Rezepts ist.
 - Deutsch, Du-Form.
 
@@ -263,6 +277,15 @@ export function normalizeRecipe(input, { existingIds = [], collections = [] } = 
     tips: (Array.isArray(i.tips) ? i.tips : []).map((t) => text(t, 240)).filter(Boolean).slice(0, 4),
     custom: true,
   };
+  const s = i.story || {};
+  const story = {
+    origin: text(s.origin, 80),
+    year: text(s.year, 40),
+    creator: text(s.creator, 80),
+    text: (Array.isArray(s.text) ? s.text : [s.text]).map((t) => text(t, 700)).filter(Boolean).slice(0, 3),
+    fact: text(s.fact, 300),
+  };
+  if (story.origin || story.year || story.text.length) recipe.story = story;
   if (collections.length && Array.isArray(i.tags)) recipe.tags = i.tags.filter((t) => collections.includes(t));
 
   let id = slugify(name);

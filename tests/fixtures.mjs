@@ -17,4 +17,5 @@ export const NEGRONI = {
   ],
   garnish: { text: 'Orangenzeste', how: 'Über dem Glas ausdrücken.', options: [] },
   tips: ['Zu gleichen Teilen – das ist der ganze Trick.'],
+  story: { origin: 'Florenz, Italien', year: 'um 1919', creator: 'Der Legende nach Graf Camillo Negroni', text: ['Der Americano soll mit Gin statt Soda verstärkt worden sein.'], fact: '' },
 };

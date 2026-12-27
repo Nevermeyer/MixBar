@@ -12,6 +12,22 @@
       "variationOf": null,
       "image": "img/sarti-spritz.webp",
       "imageCredit": "Foto: Jonas F / Pexels",
+      "story": {
+        "origin": "Deutschland / Italien",
+        "year": "2022",
+        "creator": "Campari Group",
+        "text": [
+          "Sarti Rosa ist ein junger Aperitivo mit altem Namen: Die Destillerie Luigi Sarti wurde 1885 in Bologna gegründet und gehört seit 1995 zu Campari. Der rosa Aperitivo mit Blutorange, Maracuja und Mango wurde erst 2022 entwickelt – eigens für den Spritz.",
+          "Zuerst kam er im Sommer 2022 in Deutschland auf den Markt. Nach Italien, in die Heimat der Marke, kam er erst 2025, in die USA 2026."
+        ],
+        "fact": "Der „italienische“ Sommerdrink war in Deutschland drei Jahre früher zu haben als in Italien.",
+        "sources": [
+          {
+            "name": "liquori.it: Sarti Rosa",
+            "url": "https://www.liquori.it/en/sarti-rosa-spritz"
+          }
+        ]
+      },
       "color": "#E5405E",
       "accent": "#FF9A7A",
       "art": { "garnish": [], "inside": ["citrus-slice"], "texture": "sparkling", "ice": "cubes", "fill": 0.62 },
@@ -54,6 +70,26 @@
       "variationOf": null,
       "image": "img/gin-tonic.webp",
       "imageCredit": "Foto: MuseumNext, CC BY-SA 2.0",
+      "story": {
+        "origin": "Britisch-Indien",
+        "year": "vor 1868",
+        "creator": "Unbekannt",
+        "text": [
+          "1858 wurde in Großbritannien das erste chininhaltige Tonic Water patentiert. Zehn Jahre später taucht der Gin Tonic erstmals in einer Zeitschrift auf: Das „Oriental Sporting Magazine“ beschreibt 1868, wie Gäste nach einem Pferderennen in Sialkot (heute Pakistan) danach rufen.",
+          "1881 galt er bereits als beliebtestes Getränk Indiens. Rückkehrer machten ihn anschließend in London bekannt."
+        ],
+        "fact": "Dass Soldaten ihn als Malaria-Medizin erfanden, ist laut Kew Gardens wohl eine Legende des 20. Jahrhunderts – getrunken wurde er schlicht als Erfrischung.",
+        "sources": [
+          {
+            "name": "Kew Gardens: Just the Tonic",
+            "url": "https://www.kew.org/read-and-watch/just-the-tonic-history"
+          },
+          {
+            "name": "Oxford Companion to Spirits & Cocktails",
+            "url": "https://www.spiritsanddistilling.com/dictionary/acref-9780199311132-e-330"
+          }
+        ]
+      },
       "color": "#BFE6DA",
       "accent": "#9BE3CF",
       "art": { "garnish": ["lemon-zest", "juniper"], "inside": [], "texture": "sparkling", "ice": "cubes", "fill": 0.66 },
@@ -96,6 +132,26 @@
       "variationOf": null,
       "image": "img/mojito.webp",
       "imageCredit": "Foto: Unsplash",
+      "story": {
+        "origin": "Havanna, Kuba",
+        "year": "um 1910–1930",
+        "creator": "Unbekannt",
+        "text": [
+          "Das erste passende Rezept erschien 1929 als „Mojo de Ron“ in einem kubanischen Barbuch von Juan A. Lasa: Rum, Limette, Zucker, Soda und Minze. Kurz darauf, um 1930, steht der Name „Mojito“ in Havannas Barbüchern.",
+          "Ein möglicher Vorläufer ist der „Draquecito“, der im Kuba des 19. Jahrhunderts gegen Cholera verabreicht wurde. Eine kubanische Überlieferung nennt einen unbekannten Barkeeper am Strand La Concha um 1910 als Erfinder."
+        ],
+        "fact": "Die Bodeguita del Medio kann nicht der Geburtsort sein: Sie eröffnete erst 1942. Auch Hemingways berühmter Spruch dazu gilt als erfunden.",
+        "sources": [
+          {
+            "name": "Oxford Companion to Spirits & Cocktails",
+            "url": "https://www.spiritsanddistilling.com/dictionary/acref-9780199311132-e-369"
+          },
+          {
+            "name": "Moving Bars: The Mojito and its stories",
+            "url": "https://www.moving-bars.de/en/blog/cocktail-stories/the-mojito-and-its-stories"
+          }
+        ]
+      },
       "color": "#B8E08F",
       "accent": "#A9E58A",
       "art": { "garnish": ["mint", "lime-wheel", "straw"], "inside": ["lime-pieces", "mint-leaves"], "texture": "sparkling", "ice": "crushed", "fill": 0.86 },
@@ -142,6 +198,22 @@
       "variationOf": "mojito",
       "image": "img/passion-fruit-mojito.webp",
       "imageCredit": "Foto: Shameel Mukkath / Pexels",
+      "story": {
+        "origin": "Variation aus Kuba-Klassiker",
+        "year": "Nicht dokumentiert",
+        "creator": "Unbekannt",
+        "text": [
+          "Die Basis ist der kubanische Mojito, dessen erstes Rezept 1929 in Havanna gedruckt wurde. Wer zuerst Maracuja dazugab, ist nicht belegt – die Variante gehört zu den vielen Frucht-Mojitos, die mit der weltweiten Beliebtheit des Originals entstanden.",
+          "Die Maracuja stammt aus Südamerika. Ihre Säure ergänzt die Limette, ihre Kerne bringen Biss ins Glas."
+        ],
+        "fact": "Schon das Barbuch von 1929 kannte Mojito-Varianten: eine mit Gin und eine „Criollo“ mit Angostura.",
+        "sources": [
+          {
+            "name": "Oxford Companion to Spirits & Cocktails",
+            "url": "https://www.spiritsanddistilling.com/dictionary/acref-9780199311132-e-369"
+          }
+        ]
+      },
       "color": "#F2A93B",
       "accent": "#FFC66B",
       "art": { "garnish": ["passion", "mint", "straw"], "inside": ["passion-seeds", "mint-leaves", "lime-pieces"], "texture": "sparkling", "ice": "crushed", "fill": 0.86 },
@@ -188,6 +260,26 @@
       "variationOf": null,
       "image": "img/espresso-martini.webp",
       "imageCredit": "Foto: Sarah Stierch, CC0",
+      "story": {
+        "origin": "London, England",
+        "year": "1983–1985",
+        "creator": "Dick Bradsell",
+        "text": [
+          "Barkeeper Dick Bradsell mixte ihn in der Soho Brasserie, wo direkt neben der Bar eine neue Espressomaschine stand. Der Überlieferung nach bat ihn ein Model um einen Drink, der sie erst aufweckt und dann umhaut. Als Jahr wird meist 1983 genannt, seine Tochter hält 1985 für wahrscheinlicher.",
+          "Damals hieß er „Vodka Espresso“ und kam auf Eis. Zeitweise nannte Bradsell ihn „Pharmaceutical Stimulant“. Der Name Espresso Martini setzte sich Ende der 1990er durch, als alles im V-förmigen Glas „Martini“ hieß."
+        ],
+        "fact": "Mit einem echten Martini hat er nur das Glas gemeinsam – weder Gin noch Wermut sind drin.",
+        "sources": [
+          {
+            "name": "Oxford Companion to Spirits & Cocktails",
+            "url": "https://www.spiritsanddistilling.com/dictionary/acref-9780199311132-e-307"
+          },
+          {
+            "name": "PUNCH: How the Espresso Martini Became a Modern Classic",
+            "url": "https://punchdrink.com/articles/how-espresso-martini-became-modern-classic-cocktail-recipe"
+          }
+        ]
+      },
       "color": "#3A2316",
       "accent": "#E3B98C",
       "art": { "garnish": ["beans"], "inside": [], "texture": "foam", "ice": "none", "fill": 0.8, "foam": "#C9A27A" },
@@ -231,6 +323,26 @@
       "variationOf": "espresso-martini",
       "image": "img/ube-espresso-martini.webp",
       "imageCredit": "Foto: Polina / Pexels, eingefärbt",
+      "story": {
+        "origin": "London trifft Philippinen",
+        "year": "Nicht dokumentiert",
+        "creator": "Unbekannt",
+        "text": [
+          "Eine moderne Variation des Espresso Martini, den Dick Bradsell in den 1980ern in London erfand. Ube, die violette Yamswurzel, ist auf den Philippinen seit Langem fester Bestandteil von Desserts.",
+          "In US-Bars tauchte Ube vor allem ab 2018 und 2019 häufiger auf. Wer sie zuerst mit Espresso und Wodka mixte, ist nicht belegt."
+        ],
+        "fact": "Ube schmeckt erdig, blumig und ein wenig nach Vanille.",
+        "sources": [
+          {
+            "name": "Oxford Companion to Spirits & Cocktails",
+            "url": "https://www.spiritsanddistilling.com/dictionary/acref-9780199311132-e-307"
+          },
+          {
+            "name": "PUNCH: Just Add Ube",
+            "url": "https://punchdrink.com/articles/just-add-ube-sweet-potato-cocktail-recipe"
+          }
+        ]
+      },
       "color": "#5B3470",
       "accent": "#D7B4F0",
       "art": { "garnish": ["beans"], "inside": [], "texture": "foam", "ice": "none", "fill": 0.8, "foam": "#B99BCB", "glass": "coupe" },
@@ -273,6 +385,26 @@
       "variationOf": null,
       "image": "img/pina-colada.webp",
       "imageCredit": "Foto: Shameel Mukkath / Pexels",
+      "story": {
+        "origin": "San Juan, Puerto Rico",
+        "year": "1954 (umstritten)",
+        "creator": "Ramón „Monchito“ Marrero (umstritten)",
+        "text": [
+          "Das Hotel Caribe Hilton in San Juan schreibt sie seinem Barkeeper Ramón „Monchito“ Marrero zu, der 1954 drei Monate an der Rezeptur gearbeitet haben soll. Das Restaurant Barrachina beansprucht sie dagegen für Ramón Portas Mingot und das Jahr 1963.",
+          "Belegt ist keine der beiden Geschichten: Die puerto-ricanische Piña Colada ist erst Mitte der 1960er dokumentiert. Möglich wurde sie durch Coco López, eine gesüßte Kokoscreme aus der Dose, die 1949 auf den Markt kam."
+        ],
+        "fact": "Seit 1978 ist sie das offizielle Nationalgetränk von Puerto Rico.",
+        "sources": [
+          {
+            "name": "Oxford Companion to Spirits & Cocktails",
+            "url": "https://www.spiritsanddistilling.com/dictionary/acref-9780199311132-e-382"
+          },
+          {
+            "name": "Hilton: Birthplace of the Piña Colada",
+            "url": "https://stories.hilton.com/hilton-history/the-birthplace-of-the-pia-colada"
+          }
+        ]
+      },
       "color": "#F3E3B5",
       "accent": "#FFE08A",
       "art": { "garnish": ["pineapple", "cherry", "straw"], "inside": [], "texture": "creamy", "ice": "crushed", "fill": 0.8 },
@@ -316,6 +448,26 @@
       "variationOf": "pina-colada",
       "image": "img/ube-colada.webp",
       "imageCredit": "Foto: Raúl Torres / Pexels, eingefärbt",
+      "story": {
+        "origin": "USA, philippinische Community",
+        "year": "um 2020",
+        "creator": "Mehrere Barkeeper",
+        "text": [
+          "Die Piña Colada mit philippinischem Akzent: Ube und Kokos gehören in der philippinischen Küche ohnehin zusammen. Barkeeper mit philippinischen Wurzeln brachten den Drink in den USA auf die Karte.",
+          "2022 stellte etwa Tomas De Los Reyes seine Version mit philippinischem Rum und Calamansi vor. Auch in New Yorker Bars wie dem Osamil Upstairs wurde eine Ube Colada serviert."
+        ],
+        "fact": "Das kräftige Violett stammt von der Wurzel selbst – sie hat Ube zum Social-Media-Star gemacht.",
+        "sources": [
+          {
+            "name": "Chilled Magazine: Ube Colada",
+            "url": "https://chilledmagazine.com/celebrate-national-pina-colada-day-on-july-10th-with-an-ube-colada"
+          },
+          {
+            "name": "Wine Enthusiast: Ube Colada",
+            "url": "https://www.wineenthusiast.com/recipe/ube-colada-recipe"
+          }
+        ]
+      },
       "color": "#9A6BC9",
       "accent": "#DDBDF7",
       "art": { "garnish": ["pineapple", "straw"], "inside": [], "texture": "creamy", "ice": "crushed", "fill": 0.8 },
@@ -357,6 +509,26 @@
       "variationOf": null,
       "image": "img/white-russian.webp",
       "imageCredit": "Foto: Buse Doğa Ay / Pexels",
+      "story": {
+        "origin": "USA",
+        "year": "1965",
+        "creator": "Unbekannt",
+        "text": [
+          "Mit Russland verbindet ihn nur der Wodka. Der Vorgänger Black Russian wird dem Barkeeper Gustave Tops zugeschrieben, der ihn 1949 im Brüsseler Hotel Metropole für die US-Botschafterin Perle Mesta gemixt haben soll.",
+          "Unter seinem heutigen Namen erschien der White Russian 1965 in amerikanischen Zeitungsanzeigen für den Kaffeelikör Coffee Southern. Ähnliche Drinks aus Wodka, Crème de Cacao und Sahne gab es schon um 1930."
+        ],
+        "fact": "Zum Kultgetränk machte ihn 1998 der Film „The Big Lebowski“.",
+        "sources": [
+          {
+            "name": "Oxford Companion to Spirits & Cocktails",
+            "url": "https://www.spiritsanddistilling.com/dictionary/acref-9780199311132-e-447"
+          },
+          {
+            "name": "Wikipedia: White Russian",
+            "url": "https://en.wikipedia.org/wiki/White_Russian_(cocktail)"
+          }
+        ]
+      },
       "color": "#5A3A26",
       "accent": "#EBCFAE",
       "art": { "garnish": [], "inside": [], "texture": "layered", "ice": "cubes", "fill": 0.72, "layer": "#F1E6D6" },
@@ -395,6 +567,26 @@
       "variationOf": "white-russian",
       "image": "img/ube-white-russian.webp",
       "imageCredit": "Foto: Wojtek Pacześ / Pexels, eingefärbt",
+      "story": {
+        "origin": "USA trifft Philippinen",
+        "year": "Nicht dokumentiert",
+        "creator": "Unbekannt",
+        "text": [
+          "Hier ersetzt Ube-Likör den Kaffeelikör des White Russian, der 1965 in den USA bekannt wurde. Die violette Yamswurzel ist auf den Philippinen eine klassische Dessertzutat.",
+          "Seit etwa 2018 greifen Barkeeper häufiger zu Ube. Wer diese Variante zuerst gemixt hat, ist nicht belegt."
+        ],
+        "fact": "„Ube“ ist das Tagalog-Wort für die violette Yamswurzel und wird „Uh-beh“ ausgesprochen.",
+        "sources": [
+          {
+            "name": "Oxford Companion to Spirits & Cocktails",
+            "url": "https://www.spiritsanddistilling.com/dictionary/acref-9780199311132-e-447"
+          },
+          {
+            "name": "PUNCH: Just Add Ube",
+            "url": "https://punchdrink.com/articles/just-add-ube-sweet-potato-cocktail-recipe"
+          }
+        ]
+      },
       "color": "#7E4FA8",
       "accent": "#E2C7F6",
       "art": { "garnish": [], "inside": [], "texture": "layered", "ice": "cubes", "fill": 0.72, "layer": "#F3EAF7" },
@@ -434,6 +626,30 @@
       "variationOf": null,
       "image": "img/aperol-spritz.webp",
       "imageCredit": "Foto: Unsplash",
+      "story": {
+        "origin": "Venetien, Italien",
+        "year": "1950er",
+        "creator": "Aperol: Luigi & Silvio Barbieri",
+        "text": [
+          "Den Spritz brachten österreichische Soldaten im 19. Jahrhundert nach Venetien: Sie verdünnten den kräftigen Wein mit einem Spritzer Wasser. Aperol selbst stellten die Brüder Barbieri 1919 auf der Messe in Padua vor.",
+          "Laut Hersteller entstand der Aperol Spritz in den 1950ern. Die heutige Form mit viel Eis im großen Weinglas verbreitete sich laut Oxford Companion erst gegen Ende des 20. Jahrhunderts von den Strandbars der venezianischen Riviera aus."
+        ],
+        "fact": "Der Name Aperol soll auf das französische „apéro“ zurückgehen, das Silvio Barbieri in Paris aufschnappte.",
+        "sources": [
+          {
+            "name": "Oxford Companion to Spirits & Cocktails",
+            "url": "https://www.spiritsanddistilling.com/dictionary/acref-9780199311132-e-237"
+          },
+          {
+            "name": "Aperol: Our Story",
+            "url": "https://www.aperol.com/our-story"
+          },
+          {
+            "name": "Les Echos: Spritz",
+            "url": "https://www.lesechos.fr/weekend/gastronomie-vins/spritz-aux-origines-dune-folie-italienne-qui-a-conquis-le-monde-2160898"
+          }
+        ]
+      },
       "color": "#F2662B",
       "accent": "#FFA45C",
       "art": { "garnish": [], "inside": ["citrus-slice"], "texture": "sparkling", "ice": "cubes", "fill": 0.66 },
@@ -468,6 +684,26 @@
       "variationOf": null,
       "image": "img/spicy-margarita.webp",
       "imageCredit": "Foto: Unsplash",
+      "story": {
+        "origin": "Mexiko / USA",
+        "year": "ab etwa 2000",
+        "creator": "Unbekannt",
+        "text": [
+          "Um die Margarita streiten sich mindestens sechs angebliche Erfinder. Sicher ist: 1953 beschrieb eine kalifornische Zeitungskolumne den Drink aus Ensenada in Mexiko samt Salzrand, kurz darauf folgte das Magazin „Esquire“ mit dem Rezept.",
+          "Die scharfe Version ist deutlich jünger. In den frühen 2000ern setzte Julio Bermejo in San Francisco Tequila mit Habaneros an, seither wurde die Spicy Margarita zum Bestseller vieler Bars. Von ihm stammt auch die Tommy’s Margarita mit Agavendicksaft."
+        ],
+        "fact": "Tequila, Limette und Cointreau wurden schon 1937 in einem Londoner Barbuch kombiniert – noch ohne den Namen Margarita.",
+        "sources": [
+          {
+            "name": "Oxford Companion to Spirits & Cocktails",
+            "url": "https://www.spiritsanddistilling.com/dictionary/acref-9780199311132-e-360"
+          },
+          {
+            "name": "PUNCH: The Spicy Margarita",
+            "url": "https://punchdrink.com/articles/spicy-margarita-is-the-drink-of-our-times"
+          }
+        ]
+      },
       "color": "#C9D25A",
       "accent": "#E4EE7C",
       "art": { "garnish": ["lime-wheel"], "inside": [], "texture": "clear", "ice": "cubes", "fill": 0.7 },
@@ -506,6 +742,26 @@
       "variationOf": null,
       "image": "img/paloma.webp",
       "imageCredit": "Foto: Erich Wagner, CC BY-SA 4.0",
+      "story": {
+        "origin": "Mexiko",
+        "year": "um 1955",
+        "creator": "Unbekannt",
+        "text": [
+          "Schon in den 1940ern mischte man in Mexiko Tequila mit Limonade und nannte das „Changuirongo“. 1950 empfahl eine Broschüre der US-Grapefruitlimonade Squirt den Mix mit Tequila, 1955 kam Squirt nach Mexiko – und damit wohl die Paloma.",
+          "Oft wird sie Don Javier Delgado Corona von der Bar La Capilla in der Stadt Tequila zugeschrieben. Er selbst bestritt das: Erfunden habe er nur die Batanga mit Cola."
+        ],
+        "fact": "Paloma heißt auf Spanisch „Taube“. In Mexiko wird sie oft lieber getrunken als die Margarita.",
+        "sources": [
+          {
+            "name": "Britannica: Paloma",
+            "url": "https://www.britannica.com/topic/paloma"
+          },
+          {
+            "name": "Oxford Companion to Spirits & Cocktails",
+            "url": "https://www.spiritsanddistilling.com/dictionary/acref-9780199311132-e-379"
+          }
+        ]
+      },
       "color": "#F0787A",
       "accent": "#FFA9A0",
       "art": { "garnish": ["grapefruit-wheel"], "inside": [], "texture": "sparkling", "ice": "cubes", "fill": 0.8 },
