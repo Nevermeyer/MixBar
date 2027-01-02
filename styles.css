@@ -359,10 +359,13 @@ body::before {
 .card:hover .card-cta .ico { transform: translateX(4px); }
 
 /* Kompakte Karte: Bild + Name, alles andere im Mix-Modus */
-.view-compact .card { border-radius: 26px; aspect-ratio: 4 / 5; min-height: 100%; }
-@media (min-width: 768px) { .view-compact .card { aspect-ratio: 3 / 4; } }
+/* Das Seitenverhältnis kommt vom Platzhalter ::before, nicht von aspect-ratio an der Karte: Safari rechnet sonst
+   die gestreckte Zeilenhöhe in Breite um, und die Karten ragen übereinander. */
+.view-compact .card { --ratio: 125%; border-radius: 26px; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.view-compact .card::before { content: ""; grid-area: 1 / 1; padding-top: var(--ratio); pointer-events: none; }
+@media (min-width: 768px) { .view-compact .card { --ratio: 133.333%; } }
 .grid.view-compact { align-items: stretch; }
-.view-compact .card-body { margin: auto 6px 6px; padding: 10px 12px 11px; border-radius: 20px; }
+.view-compact .card-body { grid-area: 1 / 1; align-self: end; min-width: 0; margin: 6px; padding: 10px 12px 11px; border-radius: 20px; }
 .view-compact .eyebrow { font-size: 11px; letter-spacing: .1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .view-compact .badge { margin-left: 6px; }
 .view-compact .name { font-size: var(--fs-xl); line-height: 1.12; margin: 0 0 4px; }

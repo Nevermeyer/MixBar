@@ -54,8 +54,8 @@ test('Übersicht zeigt alle Rezepte, Variationen direkt nach der Basis', async (
     assert.ok(vi > bi, `${r.id} steht nach ${r.variationOf}`);
     assert.ok(await page.$(`.card[data-id="${r.variationOf}"] [data-open="${r.id}"]`), `Variations-Chip ${r.id}`);
   }
-  // Kompakt: Name, Glas, Methode, Anzahl Zutaten
-  assert.match(await page.textContent('.card[data-id="sarti-spritz"]'), /Sarti Spritz[\s\S]*Weinglas · Gebaut im Glas · 3 Zutaten/);
+  // Kompakt: Name, Glas, Anzahl Zutaten
+  assert.match(await page.textContent('.card[data-id="sarti-spritz"]'), /Sarti Spritz[\s\S]*Weinglas · 3 Zutaten/);
   // Ausführlich = One-Pager: Name, Glas, Zutaten, Methode, Garnitur
   await setting(page, '[data-view="detail"]');
   const sarti = await page.textContent('.card[data-id="sarti-spritz"]');
@@ -339,6 +339,22 @@ test('iPad: mehrspaltiges Raster, kein horizontales Scrollen', async () => {
   assert.equal(new Set(tops3).size, 1, '3 Karten nebeneinander (ausführlich)');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await ctx.close();
+});
+
+test('Kacheln überlappen nicht, auch wenn eine Karte viel Text hat', async () => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 820, height: 1180 }, { width: 1376, height: 1032 }]) {
+    const { ctx, page } = await open({ viewport });
+    const bad = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll('.card')];
+      // Karte höher als ihr Seitenverhältnis machen → die ganze Zeile wird gestreckt
+      cards[1].querySelector('.card-body').insertAdjacentHTML('beforeend', '<div style="height:400px"></div>');
+      const col = parseFloat(getComputedStyle(document.querySelector('.grid')).gridTemplateColumns);
+      return cards.filter((c) => Math.abs(c.offsetWidth - col) > 1).length
+        + (cards[0].offsetHeight === cards[1].offsetHeight ? 0 : 1);
+    });
+    assert.equal(bad, 0, `${viewport.width}px: Karten so breit wie ihre Spalte, gleich hoch in der Zeile`);
+    await ctx.close();
+  }
 });
 
 test('Handy: kein horizontales Scrollen, Buttons groß genug', async () => {

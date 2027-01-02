@@ -241,7 +241,7 @@ function cardHTML(r, i) {
     <div class="card-body">
       <p class="eyebrow">${eyebrow}</p>
       <h2 class="name"><button class="card-link" data-go="${r.id}">${esc(r.name)}<span class="sr-only"> – Mix-Modus starten</span></button></h2>
-      ${detail ? metaChips(r) : `<p class="card-sub">${esc(r.glass.name)} · ${esc(r.method)} · ${plural(ings.length, 'Zutat', 'Zutaten')}</p>`}
+      ${detail ? metaChips(r) : `<p class="card-sub">${esc(r.glass.name)} · ${plural(ings.length, 'Zutat', 'Zutaten')}</p>`}
       ${miss.length ? `<p class="miss">Fehlt: ${miss.map((x) => esc(x.name)).join(', ')}</p>` : state.barSet ? '<p class="miss ok">Alles da</p>' : ''}
       ${detail ? `<ul class="ings">
         ${ings.map((x) => `<li><span class="amt">${amountText(x)}</span><span class="iname">${esc(x.name)}${x.note ? ` <small>${esc(x.note)}</small>` : ''}${x.optional ? ' <small>optional</small>' : ''}</span></li>`).join('')}
