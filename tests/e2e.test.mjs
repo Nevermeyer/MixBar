@@ -44,6 +44,18 @@ async function openRecipe(page, id) {
   await page.waitForSelector('#detail[data-ready]'); // Übergangsanimation beendet
 }
 
+// Filter wählen: aus der Leiste oder aus dem Kategorien-Sheet
+async function pick(page, key) {
+  if (!(await page.$(`#chips [data-filter="${key}"]`))) {
+    await page.click('#chips [data-act="filters"]');
+    await page.waitForSelector('#sheet.open');
+    await page.click(`#sheet [data-filter="${key}"]`);
+    await page.waitForSelector('#sheet', { state: 'hidden' });
+    return;
+  }
+  await page.click(`#chips [data-filter="${key}"]`);
+}
+
 test('Übersicht zeigt alle Rezepte, Variationen direkt nach der Basis', async () => {
   const { ctx, page, errors } = await open();
   const ids = await page.$$eval('.card', (c) => c.map((x) => x.dataset.id));
@@ -67,7 +79,7 @@ test('Übersicht zeigt alle Rezepte, Variationen direkt nach der Basis', async (
 test('Kopfzeile bleibt bei jedem Scrollstand ruhig', async () => {
   const { ctx, page, errors } = await open();
   for (const filter of ['all', 'tag:ube']) { // lange und kurze Liste
-    await page.click(`[data-filter="${filter}"]`);
+    await pick(page, filter);
     await page.waitForTimeout(500);
     for (const y of [2, 12, 30, 60, 82, 100, 130, 90, 50, 20, 9, 4]) {
       const heights = await page.evaluate(async (to) => {
@@ -88,7 +100,7 @@ test('Kopfzeile bleibt bei jedem Scrollstand ruhig', async () => {
 
 test('Filter und Suche', async () => {
   const { ctx, page } = await open();
-  await page.click('[data-filter="tag:ube"]');
+  await pick(page, 'tag:ube');
   await page.waitForTimeout(500);
   assert.deepEqual(await page.$$eval('.card', (c) => c.map((x) => x.dataset.id)), ['ube-espresso-martini', 'ube-colada', 'ube-white-russian']);
   await page.click('[data-filter="all"]');
@@ -106,7 +118,7 @@ test('Im Trend: Top 3 in Rangfolge, nur in der ungefilterten Übersicht, öffnet
   const top = data.recipes.filter((r) => r.trend).sort((a, b) => a.trend.rank - b.trend.rank).map((r) => r.id);
   assert.equal(top.length, 3);
   assert.deepEqual(await page.$$eval('.trend', (t) => t.map((x) => x.dataset.open)), top);
-  await page.click('[data-filter="trend"]');
+  await pick(page, 'trend');
   await page.waitForSelector('#trends', { state: 'hidden' });
   assert.deepEqual(await page.$$eval('.card', (c) => c.map((x) => x.dataset.id)), top);
   await page.click('[data-filter="all"]');
@@ -375,6 +387,42 @@ test('Überschriften einer Kachelreihe stehen auf einer Linie, auch mit fehlende
   }
 });
 
+test('Kachel-Texte werden nie abgeschnitten, mehrere Variationen öffnen eine Auswahl', async () => {
+  const extra = (base, id, name) => ({ ...data.recipes.find((r) => r.id === base), id, name, variationOf: base, trend: undefined, image: null });
+  const custom = [extra('sarti-spritz', 'x1', 'Sarti Mandarinen Spritz'), extra('mojito', 'x2', 'Mandarinen Mojito')];
+  for (const viewport of [{ width: 360, height: 740 }, { width: 390, height: 844 }, { width: 820, height: 1180 }, { width: 1024, height: 768 }, { width: 1376, height: 1032 }]) {
+    const { ctx, page } = await open({ viewport });
+    for (const have of [null, '["wodka"]']) {
+      await page.evaluate(([c, h]) => {
+        localStorage.setItem('customRecipes', c);
+        if (h) { localStorage.setItem('have', h); localStorage.setItem('barSet', 'true'); }
+      }, [JSON.stringify(custom), have]);
+      await page.reload();
+      await page.waitForSelector('.card[data-id="x2"]');
+      await page.evaluate(() => document.fonts.ready);
+      const cut = await page.$$eval('.card :is(.eyebrow, .name, .card-sub, .vchip)', (els) => els
+        .filter((e) => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent));
+      assert.deepEqual(cut, [], `${viewport.width}px`);
+    }
+    await page.click('[data-vars="mojito"]');
+    await page.click('#sheet [data-open="x2"]');
+    await page.waitForSelector('#detail[data-ready]');
+    assert.match(await page.textContent('#detail .d-name'), /Mandarinen Mojito/);
+    await ctx.close();
+  }
+});
+
+test('Filterleiste: höchstens vier Knöpfe, passt auch am Handy ohne Scrollen', async () => {
+  const { ctx, page } = await open({ viewport: { width: 390, height: 844 } });
+  await page.click('.card .fav');
+  await pick(page, 'cat:Short Drink');
+  assert.match(await page.textContent('#chips .on'), /Short Drink/);
+  assert.ok((await page.$$eval('.card .eyebrow', (e) => e.length)) < data.recipes.length);
+  assert.equal(await page.$$eval('.fchip', (c) => c.length), 4);
+  assert.equal(await page.$eval('#chips', (c) => c.scrollWidth <= c.clientWidth), true);
+  await ctx.close();
+});
+
 test('Handy: kein horizontales Scrollen, Buttons groß genug', async () => {
   const { ctx, page } = await open();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
@@ -409,7 +457,13 @@ test('Handy: kein horizontales Scrollen, Buttons groß genug', async () => {
 test('Getränkeauswahl: ausblenden wirkt auf Übersicht, Filter, Suche und Variationen – und bleibt gespeichert', async () => {
   const { ctx, page, errors } = await open();
   const ids = () => page.$$eval('.card', (c) => c.map((x) => x.dataset.id));
-  const chips = () => page.$$eval('.fchip', (c) => c.map((x) => x.textContent));
+  const chips = async () => {
+    await page.click('#chips [data-act="filters"]');
+    const names = await page.$$eval('.filter-opt span', (c) => c.map((x) => x.textContent));
+    await page.click('#sheet [data-filter="all"]');
+    await page.waitForSelector('#sheet', { state: 'hidden' });
+    return names;
+  };
 
   await page.click('.manage-btn');
 
@@ -441,14 +495,14 @@ test('Getränkeauswahl: ausblenden wirkt auf Übersicht, Filter, Suche und Varia
   await page.waitForTimeout(300);
 
   // Aktiver Filter, dessen Drinks alle ausgeblendet werden, springt auf „Alle“
-  await page.click('[data-filter="tag:ube"]');
+  await pick(page, 'tag:ube');
   await page.click('.manage-btn');
   await page.click('[data-bartab="drinks"]');
   for (const id of ['ube-espresso-martini', 'ube-colada', 'ube-white-russian']) await page.click(`[data-toggle="${id}"]`);
   await page.click('[data-sheet="done"]');
   await page.waitForSelector('#sheet', { state: 'hidden' });
-  assert.ok(!(await chips()).includes('Ube'), 'Filter-Chip ohne sichtbare Drinks verschwindet');
   assert.equal(await page.getAttribute('[data-filter="all"]', 'aria-pressed'), 'true');
+  assert.ok(!(await chips()).includes('Ube'), 'Filter-Chip ohne sichtbare Drinks verschwindet');
   assert.equal((await ids()).length, data.recipes.length - 5);
 
   // Bleibt nach Neuladen erhalten
@@ -641,7 +695,7 @@ test('Favoriten, zuletzt gemixt, Filter zurücksetzen', async () => {
   await openRecipe(page, 'gin-tonic');
   await page.click('[data-act="close"]');
   await page.waitForSelector('#detail', { state: 'hidden' });
-  await page.click('[data-filter="recent"]');
+  await pick(page, 'recent');
   await page.waitForTimeout(400);
   assert.deepEqual(await ids(), ['gin-tonic', 'white-russian']);
   await page.reload();
@@ -680,11 +734,11 @@ test('Was kann ich mixen: Zutaten zu Hause auswählen, Ergebnis sofort, Filter u
   await page.click('[data-sheet="show-can"]');
   await page.waitForSelector('#sheet', { state: 'hidden' });
   assert.deepEqual(await ids(), ['white-russian']);
-  assert.match(await page.textContent('[data-filter="can"]'), /Kann ich mixen · 1/);
+  assert.match(await page.textContent('[data-filter="can"]'), /Alles da · 1/);
   assert.match(await page.textContent('.card[data-id="white-russian"] .miss'), /Alles da/);
 
   // „Fehlt 1“ zeigt, was mit einer Zutat mehr ginge
-  await page.click('[data-filter="almost"]');
+  await pick(page, 'almost');
   await page.waitForTimeout(400);
   assert.deepEqual((await ids()).sort(), ['espresso-martini', 'ube-white-russian']);
   assert.match(await page.textContent('.card[data-id="espresso-martini"] .miss'), /Fehlt: Espresso/);

@@ -199,8 +199,7 @@ function orderedRecipes() {
   return out;
 }
 
-function matches(r) {
-  const f = state.filter;
+function matchesFilter(r, f = state.filter) {
   if (f.startsWith('cat:') && r.category !== f.slice(4)) return false;
   if (f.startsWith('tag:') && !(r.tags || []).includes(f.slice(4))) return false;
   if (f === 'trend' && !r.trend) return false;
@@ -208,6 +207,11 @@ function matches(r) {
   if (f === 'recent' && !state.recent.includes(r.id)) return false;
   if (f === 'can' && (!state.barSet || missingFor(r).length)) return false;
   if (f === 'almost' && (!state.barSet || missingFor(r).length !== 1)) return false;
+  return true;
+}
+
+function matches(r) {
+  if (!matchesFilter(r)) return false;
   const q = state.query.trim().toLowerCase();
   if (!q) return true;
   const hay = [r.name, r.category, r.glass.name, r.method, ...r.ingredients.map((i) => i.name)].join(' ').toLowerCase();
@@ -233,48 +237,65 @@ function cardHTML(r, i) {
   const ings = r.ingredients.filter((x) => !x.garnish);
   const miss = missingFor(r);
   const detail = state.view === 'detail';
-  const eyebrow = `${base ? `Variation von ${esc(base.name)}` : esc(r.category)}${r.custom ? '<span class="badge">Mixxer</span>' : ''}`;
+  // Kompakt wird nie Text abgeschnitten: passt er nicht, wird er kleiner oder durch diese Kurzfassung ersetzt (fitCards)
+  const fit = (short) => (detail ? '' : ` data-fit="${esc(short)}"`);
+  const ingCount = plural(ings.length, 'Zutat', 'Zutaten');
+  const eyebrow = `${base ? `Variation von ${esc(base.name)}` : esc(r.category)}${r.custom && detail ? '<span class="badge">Mixxer</span>' : ''}`;
   // Kompakt ersetzt der Bar-Status die Infozeile (immer genau eine Zeile) – so bleibt jede Karte gleich aufgebaut
-  const status = !state.barSet ? '' : `<p class="${detail ? '' : 'card-sub '}miss${miss.length ? '' : ' ok'}">${miss.length ? `Fehlt${miss.length > 1 ? ` ${miss.length}` : ''}: ${miss.map((x) => esc(x.name)).join(', ')}` : `Alles da${detail ? '' : ` · ${plural(ings.length, 'Zutat', 'Zutaten')}`}`}</p>`;
+  const status = !state.barSet ? '' : `<p class="${detail ? '' : 'card-sub '}miss${miss.length ? '' : ' ok'}"${fit(miss.length ? `${plural(miss.length, 'Zutat fehlt', 'Zutaten fehlen')}` : 'Alles da')}>${miss.length ? `Fehlt${miss.length > 1 ? ` ${miss.length}` : ''}: ${miss.map((x) => esc(x.name)).join(', ')}` : `Alles da${detail ? '' : ` · ${ingCount}`}`}</p>`;
   return `<article class="card${base ? ' is-variation' : ''}" data-id="${r.id}" style="--drink:${r.color};--accent:${r.accent};--i:${i};--len:${r.name.length}">
     <div class="media" data-media="${r.id}">${mediaHTML(r, { lazy: i > 3 })}</div>
-    ${r.trend ? '<span class="trend-tag">Im Trend</span>' : ''}
+    ${r.trend ? '<span class="trend-tag">Im Trend</span>' : r.custom && !detail ? '<span class="trend-tag badge-tag badge">Mixxer</span>' : ''}
     ${favBtn(r)}
     <div class="card-body">
-      <p class="eyebrow">${eyebrow}</p>
-      <h2 class="name"><button class="card-link" data-go="${r.id}">${esc(r.name)}<span class="sr-only"> – Mix-Modus starten</span></button></h2>
-      ${detail ? `${metaChips(r)}${status}` : status || `<p class="card-sub">${esc(r.glass.name)} · ${plural(ings.length, 'Zutat', 'Zutaten')}</p>`}
+      <p class="eyebrow"${fit(base ? 'Variation' : '')}>${eyebrow}</p>
+      <h2 class="name"${fit('')}><button class="card-link" data-go="${r.id}">${esc(r.name)}<span class="sr-only"> – Mix-Modus starten</span></button></h2>
+      ${detail ? `${metaChips(r)}${status}` : status || `<p class="card-sub"${fit(ingCount)}>${esc(r.glass.name)} · ${ingCount}</p>`}
       ${detail ? `<ul class="ings">
         ${ings.map((x) => `<li><span class="amt">${amountText(x)}</span><span class="iname">${esc(x.name)}${x.note ? ` <small>${esc(x.note)}</small>` : ''}${x.optional ? ' <small>optional</small>' : ''}</span></li>`).join('')}
       </ul>
       <p class="garnish">${ICON.leaf}<span><b>Garnitur</b>${esc(r.garnish.text)}</span></p>` : ''}
-      ${vars.length ? `<div class="variants">${detail ? '<span>Variationen</span>' : ''}${vars.map((v) => `<button class="vchip" data-open="${v.id}" style="--drink:${v.color};--accent:${v.accent}"><span class="sr-only">Variation </span>${esc(v.name)}</button>`).join('')}</div>` : ''}
+      ${vars.length ? `<div class="variants">${detail ? '<span>Variationen</span>' : ''}${!detail && vars.length > 1
+    ? `<button class="vchip" data-vars="${r.id}" aria-haspopup="dialog">${vars.length} Variationen</button>`
+    : vars.map((v) => `<button class="vchip" data-open="${v.id}" aria-label="Variation ${esc(v.name)}"${fit('1 Variation')} style="--drink:${v.color};--accent:${v.accent}">${esc(v.name)}</button>`).join('')}</div>` : ''}
       ${detail ? `<div class="card-cta" aria-hidden="true"><span>Mixen</span>${ICON.arrowR}</div>` : ''}
     </div>
   </article>`;
 }
 
-function renderChips() {
-  // Nur Filter anzeigen, für die es sichtbare Getränke gibt
+const filterCount = (key) => visibleRecipes().filter((r) => matchesFilter(r, key)).length;
+
+/* Alles hinter „Kategorien“ – nur Filter, für die es sichtbare Getränke gibt */
+function filterGroups() {
   const vis = visibleRecipes();
-  const cats = [...new Set(vis.map((r) => r.category))];
-  const cols = state.collections.filter((c) => vis.some((r) => (r.tags || []).includes(c.id)));
-  const items = [['all', 'Alle']];
-  if (vis.some((r) => r.trend)) items.push(['trend', 'Im Trend']);
-  if (vis.some((r) => state.favs.has(r.id))) items.push(['fav', '♥ Favoriten']);
-  if (vis.some((r) => state.recent.includes(r.id))) items.push(['recent', 'Zuletzt gemixt']);
-  if (state.barSet) {
-    const sum = barSummary(vis, state.have);
-    items.push(['can', `Kann ich mixen · ${sum.can.length}`]);
-    if (sum.almost.length) items.push(['almost', `Fehlt 1 · ${sum.almost.length}`]);
-  } else {
-    items.push(['setup', 'Was kann ich mixen?']);
-  }
-  items.push(...cats.map((c) => [`cat:${c}`, c]), ...cols.map((c) => [`tag:${c.id}`, c.name]));
-  if (!items.some(([k]) => k === state.filter)) state.filter = 'all';
-  if (state.filter === 'setup') state.filter = 'all';
-  $('#chips').innerHTML = items.map(([k, l]) =>
-    `<button class="fchip${state.filter === k ? ' on' : ''}" data-filter="${esc(k)}" aria-pressed="${state.filter === k}">${esc(l)}</button>`).join('');
+  const cats = [...new Set(vis.map((r) => r.category))].map((c) => [`cat:${c}`, c]);
+  const more = [['trend', 'Im Trend'], ['recent', 'Zuletzt gemixt'], ['almost', 'Nur 1 Zutat fehlt'],
+    ...state.collections.map((c) => [`tag:${c.id}`, c.name])].filter(([k]) => filterCount(k));
+  return [['Kategorien', cats], ['Auswahl', more]].filter(([, items]) => items.length);
+}
+
+/* Leiste: Alle · Alles da · Kategorien · ♥ – der Rest steckt im Kategorien-Sheet */
+function renderChips() {
+  const more = filterGroups().flatMap(([, items]) => items);
+  const hasFavs = visibleRecipes().some((r) => state.favs.has(r.id));
+  const known = ['all', ...(state.barSet ? ['can'] : []), ...(hasFavs ? ['fav'] : []), ...more.map(([k]) => k)];
+  if (!known.includes(state.filter)) state.filter = 'all';
+  const picked = more.find(([k]) => k === state.filter);
+  const chip = (k, label, aria) => `<button class="fchip${state.filter === k ? ' on' : ''}" data-filter="${k}" aria-pressed="${state.filter === k}"${aria ? ` aria-label="${aria}"` : ''}>${label}</button>`;
+  $('#chips').innerHTML = [
+    chip('all', 'Alle'),
+    state.barSet ? chip('can', `Alles da · ${filterCount('can')}`) : chip('setup', 'Alles da', 'Alles da – Zutaten zu Hause auswählen'),
+    `<button class="fchip${picked ? ' on' : ''}" data-act="filters" aria-haspopup="dialog">${picked ? esc(picked[1]) : 'Kategorien'}<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`,
+    hasFavs ? chip('fav', '♥', 'Favoriten') : '',
+  ].join('');
+}
+
+function openFilters() {
+  openSheet(`<h2 class="sheet-title">Drinks filtern</h2>
+    ${filterGroups().map(([title, items]) => `<section class="sel-group"><h3>${title}</h3><div class="filter-grid">
+      ${items.map(([k, l]) => `<button class="filter-opt${state.filter === k ? ' on' : ''}" data-filter="${esc(k)}" aria-pressed="${state.filter === k}"><span>${esc(l)}</span><small>${filterCount(k)}</small></button>`).join('')}
+    </div></section>`).join('')}
+    <button class="sheet-btn" data-filter="all">Alle Drinks zeigen</button>`, { label: 'Kategorien' });
 }
 
 /* Top 3 im Trend – nur in der ungefilterten Übersicht */
@@ -290,6 +311,34 @@ function renderTrends() {
     </button>`).join('')}</div>`;
 }
 
+/* Misst alle Kachel-Texte und verkleinert, was nicht passt; reicht das nicht, kommt die Kurzfassung aus data-fit */
+function fitCards() {
+  const els = $$('#grid [data-fit]');
+  const over = (el) => el.scrollWidth > el.clientWidth || (el.matches('.name') && el.scrollHeight > el.clientHeight + 1);
+  els.forEach((el) => {
+    el.style.fontSize = '';
+    if (el.dataset.full) { el.textContent = el.dataset.full; delete el.dataset.full; }
+  });
+  els.filter(over).forEach((el) => {
+    const short = el.dataset.fit;
+    const start = parseFloat(getComputedStyle(el).fontSize);
+    const min = short ? start * 0.9 : 9;
+    for (let size = start - 0.5; size >= min && over(el); size -= 0.5) el.style.fontSize = `${size}px`;
+    if (short && over(el)) {
+      el.dataset.full = el.textContent;
+      el.textContent = short;
+      el.style.fontSize = '';
+    }
+  });
+}
+
+function openVariations(id) {
+  const vars = state.recipes.filter((v) => v.variationOf === id && isVisible(v));
+  openSheet(`<h2 class="sheet-title">Variationen von ${esc(byId(id).name)}</h2>
+    ${vars.map((v) => `<button class="sheet-btn" data-open="${v.id}">${esc(v.name)}</button>`).join('')}
+    <button class="sheet-btn ghost" data-sheet="cancel">Abbrechen</button>`, { label: 'Variationen' });
+}
+
 function renderGrid() {
   renderTrends();
   let list = orderedRecipes().filter(isVisible).filter(matches);
@@ -299,6 +348,7 @@ function renderGrid() {
   grid.className = `grid view-${state.view}`;
   grid.removeAttribute('aria-busy');
   grid.innerHTML = list.map(cardHTML).join('');
+  fitCards();
   const none = visibleRecipes().length === 0;
   $('#empty').hidden = list.length > 0;
   $('#empty').innerHTML = none
@@ -1237,7 +1287,12 @@ function offerLinkKey(key) {
 /* ───────────────────────── Events ───────────────────────── */
 
 function bindEvents() {
+  let fitTimer;
+  addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitCards, 100); });
+  document.fonts?.addEventListener?.('loadingdone', fitCards);
   $('#grid').addEventListener('click', (e) => {
+    const many = e.target.closest('[data-vars]');
+    if (many) { openVariations(many.dataset.vars); return; }
     const f = e.target.closest('[data-fav]');
     if (f) { e.stopPropagation(); toggleFav(f.dataset.fav); return; }
     const v = e.target.closest('[data-open]');
@@ -1249,15 +1304,18 @@ function bindEvents() {
     const t = e.target.closest('[data-open]');
     if (t) openDetail(t.dataset.open);
   });
-  $('#chips').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-filter]');
-    if (!b) return;
-    if (b.dataset.filter === 'setup') { openManage('ings'); return; }
-    state.filter = b.dataset.filter;
+  const setFilter = (key) => {
+    state.filter = key;
     haptic(5);
     renderChips();
     withTransition(renderGrid);
-    b.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+  };
+  $('#chips').addEventListener('click', (e) => {
+    if (e.target.closest('[data-act="filters"]')) { openFilters(); return; }
+    const b = e.target.closest('[data-filter]');
+    if (!b) return;
+    if (b.dataset.filter === 'setup') openManage('ings');
+    else setFilter(b.dataset.filter);
   });
   let qT;
   $('#search').addEventListener('input', (e) => {
@@ -1314,6 +1372,10 @@ function bindEvents() {
   });
   $('#sheetBackdrop').addEventListener('click', closeSheet);
   $('#sheet').addEventListener('click', (e) => {
+    const filter = e.target.closest('[data-filter]');
+    if (filter) { closeSheet(); setFilter(filter.dataset.filter); return; }
+    const variation = e.target.closest('[data-open]');
+    if (variation) { closeSheet(); openDetail(variation.dataset.open); return; }
     const del = e.target.closest('[data-delete]');
     if (del) { deleteCustomRecipe(del.dataset.delete); return; }
     const tab = e.target.closest('[data-bartab]');

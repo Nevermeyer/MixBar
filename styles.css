@@ -198,6 +198,16 @@ body::before {
   color: var(--muted); font-weight: 600; font-size: 15px;
   transition: background .2s, color .2s, transform .15s;
 }
+.fchip .ico { width: 16px; height: 16px; margin: 0 -4px 0 6px; vertical-align: -3px; stroke-width: 2.2; }
+@media (max-width: 430px) { .fchip { padding: 0 13px; } }
+.filter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.filter-opt {
+  min-height: 52px; padding: 8px 16px; border-radius: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  text-align: left; font-size: var(--fs-md); font-weight: 600; background: var(--surface); border: 1px solid var(--line);
+}
+.filter-opt small { color: var(--muted); font-size: var(--fs-sm); }
+.filter-opt.on { background: var(--text); color: var(--bg); }
+.filter-opt.on small { color: inherit; }
 .fchip:active { transform: scale(.95); }
 .fchip.on { background: var(--text); color: var(--bg); border-color: transparent; }
 
@@ -365,8 +375,9 @@ body::before {
 @media (min-width: 768px) { .view-compact .card { --ratio: 133.333%; } }
 .grid.view-compact { align-items: stretch; }
 .view-compact .card-body { grid-area: 1 / 1; align-self: end; min-width: 0; margin: 6px; padding: 10px 12px 11px; border-radius: 20px; }
-.view-compact .eyebrow { font-size: 11px; line-height: 16px; height: 16px; letter-spacing: .1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.view-compact .badge { margin-left: 6px; padding-block: 0; line-height: 14px; }
+.view-compact .eyebrow { font-size: 12px; line-height: 16px; height: 16px; letter-spacing: .01em; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.view-compact .is-variation .eyebrow::before { width: 10px; margin-right: 6px; }
+.trend-tag.badge-tag { margin: 0; letter-spacing: .02em; color: var(--amber); background: rgba(18, 13, 26, .72); }
 /* Textplatte immer gleich hoch → Überschriften einer Reihe auf einer Linie. Lange Namen (--len = Zeichen)
    werden etwas kleiner gesetzt: am Handy stehen zwei Zeilen bereit, ab iPad eine. */
 .view-compact .card { container-type: inline-size; }
@@ -378,16 +389,12 @@ body::before {
 @media (min-width: 768px) { .view-compact .name { --lines: 1; --fit: 1.9; white-space: nowrap; text-overflow: ellipsis; } }
 .view-compact .card-link { display: inline; }
 .card-sub { margin: 0; color: #D6CEC6; font-size: var(--fs-sm); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.view-compact .card-sub { display: block; white-space: nowrap; text-overflow: ellipsis; line-height: 18px; height: 18px; }
 .view-compact .card-sub.miss { margin: 0; color: #FFB3A6; }
 .view-compact .card-sub.miss.ok { color: #9FE0B0; }
-/* Variationen schweben über der Platte auf dem Foto: eine Zeile, seitlich wischbar */
-.view-compact .variants {
-  position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); margin: 0; gap: 6px;
-  flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-radius: 999px;
-}
-.view-compact .variants::-webkit-scrollbar { display: none; }
+/* Variationen schweben über der Platte auf dem Foto: ein Knopf, mehrere öffnen eine Auswahl */
+.view-compact .variants { position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); margin: 0; }
 .view-compact .vchip { display: block; flex: none; height: 32px; max-width: 100%; padding: 0 12px 0 10px; font-size: var(--fs-sm); background: color-mix(in srgb, var(--drink) 22%, rgba(18, 13, 26, .82)); }
-.view-compact .vchip:not(:only-child) { max-width: 84%; }
 .view-compact .vchip::before { display: inline-block; margin-right: 8px; }
 .vchip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .view-compact .fav { width: 44px; height: 44px; top: 6px; right: 6px; }
