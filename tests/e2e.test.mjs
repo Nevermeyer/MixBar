@@ -357,6 +357,24 @@ test('Kacheln überlappen nicht, auch wenn eine Karte viel Text hat', async () =
   }
 });
 
+test('Überschriften einer Kachelreihe stehen auf einer Linie, auch mit fehlenden Zutaten', async () => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 820, height: 1180 }, { width: 1376, height: 1032 }]) {
+    const { ctx, page } = await open({ viewport });
+    const measure = () => page.$$eval('.card', (cards) => cards.map((c) => {
+      const n = c.querySelector('.name');
+      return { top: n.offsetTop + n.offsetParent.offsetTop, h: c.offsetHeight, cut: n.scrollHeight > n.offsetHeight + 1 || n.scrollWidth > n.offsetWidth };
+    }));
+    const before = await measure();
+    assert.equal(new Set(before.map((x) => x.top)).size, 1, `${viewport.width}px: gleiche Höhe`);
+    assert.ok(before.every((x) => !x.cut), `${viewport.width}px: kein Name abgeschnitten`);
+    await page.evaluate(() => { localStorage.setItem('have', '["wodka"]'); localStorage.setItem('barSet', 'true'); });
+    await page.reload();
+    await page.waitForSelector('.card .miss');
+    assert.deepEqual(await measure(), before, `${viewport.width}px: Status ändert das Layout nicht`);
+    await ctx.close();
+  }
+});
+
 test('Handy: kein horizontales Scrollen, Buttons groß genug', async () => {
   const { ctx, page } = await open();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

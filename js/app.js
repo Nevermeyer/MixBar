@@ -234,15 +234,16 @@ function cardHTML(r, i) {
   const miss = missingFor(r);
   const detail = state.view === 'detail';
   const eyebrow = `${base ? `Variation von ${esc(base.name)}` : esc(r.category)}${r.custom ? '<span class="badge">Mixxer</span>' : ''}`;
-  return `<article class="card${base ? ' is-variation' : ''}${miss.length ? ' is-missing' : ''}" data-id="${r.id}" style="--drink:${r.color};--accent:${r.accent};--i:${i}">
+  // Kompakt ersetzt der Bar-Status die Infozeile (immer genau eine Zeile) – so bleibt jede Karte gleich aufgebaut
+  const status = !state.barSet ? '' : `<p class="${detail ? '' : 'card-sub '}miss${miss.length ? '' : ' ok'}">${miss.length ? `Fehlt${miss.length > 1 ? ` ${miss.length}` : ''}: ${miss.map((x) => esc(x.name)).join(', ')}` : `Alles da${detail ? '' : ` · ${plural(ings.length, 'Zutat', 'Zutaten')}`}`}</p>`;
+  return `<article class="card${base ? ' is-variation' : ''}" data-id="${r.id}" style="--drink:${r.color};--accent:${r.accent};--i:${i};--len:${r.name.length}">
     <div class="media" data-media="${r.id}">${mediaHTML(r, { lazy: i > 3 })}</div>
     ${r.trend ? '<span class="trend-tag">Im Trend</span>' : ''}
     ${favBtn(r)}
     <div class="card-body">
       <p class="eyebrow">${eyebrow}</p>
       <h2 class="name"><button class="card-link" data-go="${r.id}">${esc(r.name)}<span class="sr-only"> – Mix-Modus starten</span></button></h2>
-      ${detail ? metaChips(r) : `<p class="card-sub">${esc(r.glass.name)} · ${plural(ings.length, 'Zutat', 'Zutaten')}</p>`}
-      ${miss.length ? `<p class="miss">Fehlt: ${miss.map((x) => esc(x.name)).join(', ')}</p>` : state.barSet ? '<p class="miss ok">Alles da</p>' : ''}
+      ${detail ? `${metaChips(r)}${status}` : status || `<p class="card-sub">${esc(r.glass.name)} · ${plural(ings.length, 'Zutat', 'Zutaten')}</p>`}
       ${detail ? `<ul class="ings">
         ${ings.map((x) => `<li><span class="amt">${amountText(x)}</span><span class="iname">${esc(x.name)}${x.note ? ` <small>${esc(x.note)}</small>` : ''}${x.optional ? ' <small>optional</small>' : ''}</span></li>`).join('')}
       </ul>
